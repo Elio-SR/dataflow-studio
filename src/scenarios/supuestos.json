@@ -1,0 +1,4430 @@
+{
+ "version": 2,
+ "nota": "Soluciones de referencia de los 11 supuestos y seis diseños malos. Calculadas con un script de comprobación, no con el motor definitivo. La nota de cada una está pendiente de calcular en el hito 2. Los costes esperados están redondeados a 1 € y las latencias a 0,01 s. Los cuatro controles que exige A07 son cifrado, acceso_roles, finalidad y retencion; auditoria es opcional.",
+ "tolerancia": 0.001,
+ "reglas": {
+  "capacidad": "cap_unidad * N / (1 + 0.05*(N-1))",
+  "utilizacion": "max(MB/s, eventos/s) en pico",
+  "lote": "GB del día / capacidad en MB/s, en nodos con ventana de 1 h o más y en spark_batch, sql_elt y entrenamiento_ml",
+  "latencia": "camino más lento desde fuenteDisparo; las aristas de contexto no cuentan",
+  "almacenamiento": "GB_dia * dias / 1000 / compresion * replicas * coste_tb_mes"
+ },
+ "casos": [
+  {
+   "id": "perecederos",
+   "nombre": "Perecederos en supermercados",
+   "modo": "reto",
+   "presupuestoMes": 1300,
+   "fuentes": [
+    {
+     "id": "ventas",
+     "registros_dia": 1200000.0,
+     "kb_registro": 1,
+     "factor_pico": 24,
+     "datos_personales": "no",
+     "origen": "interno",
+     "defectos": []
+    },
+    {
+     "id": "inv",
+     "registros_dia": 200000.0,
+     "kb_registro": 0.5,
+     "factor_pico": 24,
+     "datos_personales": "no",
+     "origen": "interno",
+     "defectos": []
+    },
+    {
+     "id": "meteo",
+     "registros_dia": 5000.0,
+     "kb_registro": 2,
+     "factor_pico": 1,
+     "datos_personales": "no",
+     "origen": "remoto",
+     "defectos": []
+    }
+   ],
+   "nodos": [
+    {
+     "id": "cdc",
+     "componente": "conector_batch",
+     "unidades": 2,
+     "ventana_s": 86400,
+     "factor_salida": 1,
+     "retencion_dias": 0,
+     "compresion": 1,
+     "replicas": 1,
+     "reintentos": false
+    },
+    {
+     "id": "api",
+     "componente": "api_directa",
+     "unidades": 1,
+     "ventana_s": 0,
+     "factor_salida": 1,
+     "retencion_dias": 0,
+     "compresion": 1,
+     "replicas": 1,
+     "reintentos": true
+    },
+    {
+     "id": "cal",
+     "componente": "calidad",
+     "unidades": 2,
+     "ventana_s": 0,
+     "factor_salida": 0.98,
+     "retencion_dias": 0,
+     "compresion": 1,
+     "replicas": 1,
+     "tratamientos": [
+      "validacion_esquema"
+     ]
+    },
+    {
+     "id": "sb",
+     "componente": "spark_batch",
+     "unidades": 2,
+     "ventana_s": 0,
+     "factor_salida": 0.1,
+     "retencion_dias": 0,
+     "compresion": 1,
+     "replicas": 1
+    },
+    {
+     "id": "dwh",
+     "componente": "data_warehouse",
+     "unidades": 2,
+     "ventana_s": 0,
+     "factor_salida": 1,
+     "retencion_dias": 730,
+     "compresion": 4,
+     "replicas": 1,
+     "controles": [
+      "retencion"
+     ],
+     "copia_programada": false,
+     "uso_transaccional": false
+    },
+    {
+     "id": "bi",
+     "componente": "panel_bi",
+     "unidades": 2,
+     "ventana_s": 0,
+     "factor_salida": 1,
+     "retencion_dias": 0,
+     "compresion": 1,
+     "replicas": 1,
+     "afecta_personas": false
+    },
+    {
+     "id": "train",
+     "componente": "entrenamiento_ml",
+     "unidades": 1,
+     "ventana_s": 0,
+     "factor_salida": 0.001,
+     "retencion_dias": 0,
+     "compresion": 1,
+     "replicas": 1
+    },
+    {
+     "id": "inf",
+     "componente": "inferencia_ml",
+     "unidades": 1,
+     "ventana_s": 0,
+     "factor_salida": 1,
+     "retencion_dias": 0,
+     "compresion": 1,
+     "replicas": 1
+    },
+    {
+     "id": "rep",
+     "componente": "informe",
+     "unidades": 1,
+     "ventana_s": 0,
+     "factor_salida": 1,
+     "retencion_dias": 0,
+     "compresion": 1,
+     "replicas": 1,
+     "afecta_personas": false
+    }
+   ],
+   "aristas": [
+    {
+     "de": "ventas",
+     "a": "cdc",
+     "tipo": "flujo"
+    },
+    {
+     "de": "inv",
+     "a": "cdc",
+     "tipo": "flujo"
+    },
+    {
+     "de": "cdc",
+     "a": "cal",
+     "tipo": "flujo"
+    },
+    {
+     "de": "meteo",
+     "a": "api",
+     "tipo": "flujo"
+    },
+    {
+     "de": "api",
+     "a": "cal",
+     "tipo": "flujo"
+    },
+    {
+     "de": "cal",
+     "a": "sb",
+     "tipo": "flujo"
+    },
+    {
+     "de": "sb",
+     "a": "dwh",
+     "tipo": "flujo"
+    },
+    {
+     "de": "dwh",
+     "a": "bi",
+     "tipo": "flujo"
+    },
+    {
+     "de": "dwh",
+     "a": "inf",
+     "tipo": "flujo"
+    },
+    {
+     "de": "inf",
+     "a": "rep",
+     "tipo": "flujo"
+    },
+    {
+     "de": "dwh",
+     "a": "train",
+     "tipo": "flujo"
+    },
+    {
+     "de": "train",
+     "a": "inf",
+     "tipo": "contexto"
+    }
+   ],
+   "objetivos": [
+    {
+     "id": "panel",
+     "fuenteDisparo": "ventas",
+     "consumidor": "bi",
+     "fuentesNecesarias": [
+      "ventas",
+      "inv"
+     ],
+     "slaSegundos": 115200,
+     "critico": true,
+     "disponibilidadMinima": 0.999,
+     "esperado": {
+      "latencia_s": 86448.48,
+      "disponibilidad": 0.9995,
+      "camino": [
+       "cdc",
+       "cal",
+       "sb",
+       "dwh",
+       "bi"
+      ]
+     },
+     "analitica": "descriptiva"
+    },
+    {
+     "id": "prev",
+     "fuenteDisparo": "ventas",
+     "consumidor": "rep",
+     "fuentesNecesarias": [
+      "ventas",
+      "inv",
+      "meteo"
+     ],
+     "slaSegundos": 115200,
+     "critico": false,
+     "disponibilidadMinima": 0.9,
+     "esperado": {
+      "latencia_s": 86477.58,
+      "disponibilidad": 0.9797,
+      "camino": [
+       "cdc",
+       "cal",
+       "sb",
+       "dwh",
+       "inf",
+       "rep"
+      ]
+     },
+     "analitica": "predictiva"
+    }
+   ],
+   "esperado": {
+    "coste_nodos": 1115,
+    "coste_almacenamiento": 1,
+    "coste_total": 1116,
+    "perdida": 0,
+    "utilizacion_maxima": 0.0102,
+    "nota_minima": 90
+   },
+   "declaraciones": [
+    "diccionario",
+    "kpi_desperdicio"
+   ],
+   "gobierno": [
+    {
+     "tipo": "retencion_maxima",
+     "dias": 730
+    },
+    {
+     "tipo": "declaracion",
+     "id": "diccionario",
+     "texto": "Diccionario de datos"
+    },
+    {
+     "tipo": "declaracion",
+     "id": "kpi_desperdicio",
+     "texto": "KPI de kilos desperdiciados"
+    }
+   ]
+  },
+  {
+   "id": "averias",
+   "nombre": "Fábrica: averías",
+   "modo": "reto",
+   "presupuestoMes": 1700,
+   "fuentes": [
+    {
+     "id": "sens",
+     "registros_dia": 345600000,
+     "kb_registro": 0.1,
+     "factor_pico": 1,
+     "datos_personales": "no",
+     "origen": "interno",
+     "defectos": []
+    },
+    {
+     "id": "partes",
+     "registros_dia": 500,
+     "kb_registro": 2,
+     "factor_pico": 1,
+     "datos_personales": "no",
+     "origen": "interno",
+     "defectos": []
+    }
+   ],
+   "nodos": [
+    {
+     "id": "edge",
+     "componente": "edge",
+     "unidades": 2,
+     "ventana_s": 0,
+     "factor_salida": 1,
+     "retencion_dias": 0,
+     "compresion": 1,
+     "replicas": 1,
+     "reintentos": false
+    },
+    {
+     "id": "broker",
+     "componente": "broker",
+     "unidades": 3,
+     "ventana_s": 0,
+     "factor_salida": 1,
+     "retencion_dias": 0,
+     "compresion": 1,
+     "replicas": 1,
+     "reintentos": false
+    },
+    {
+     "id": "cal",
+     "componente": "calidad",
+     "unidades": 2,
+     "ventana_s": 0,
+     "factor_salida": 0.98,
+     "retencion_dias": 0,
+     "compresion": 1,
+     "replicas": 1,
+     "tratamientos": [
+      "validacion_esquema"
+     ]
+    },
+    {
+     "id": "fl",
+     "componente": "flink",
+     "unidades": 2,
+     "ventana_s": 0,
+     "factor_salida": 0.1,
+     "retencion_dias": 0,
+     "compresion": 1,
+     "replicas": 1
+    },
+    {
+     "id": "inf",
+     "componente": "inferencia_ml",
+     "unidades": 2,
+     "ventana_s": 0,
+     "factor_salida": 0.01,
+     "retencion_dias": 0,
+     "compresion": 1,
+     "replicas": 1
+    },
+    {
+     "id": "al",
+     "componente": "alerta",
+     "unidades": 2,
+     "ventana_s": 0,
+     "factor_salida": 1,
+     "retencion_dias": 0,
+     "compresion": 1,
+     "replicas": 1,
+     "afecta_personas": false
+    },
+    {
+     "id": "lake",
+     "componente": "objetos",
+     "unidades": 1,
+     "ventana_s": 0,
+     "factor_salida": 1,
+     "retencion_dias": 365,
+     "compresion": 4,
+     "replicas": 1,
+     "controles": [
+      "acceso_roles",
+      "retencion"
+     ],
+     "copia_programada": false,
+     "uso_transaccional": false
+    },
+    {
+     "id": "cdc",
+     "componente": "conector_batch",
+     "unidades": 1,
+     "ventana_s": 86400,
+     "factor_salida": 1,
+     "retencion_dias": 0,
+     "compresion": 1,
+     "replicas": 1,
+     "reintentos": false
+    },
+    {
+     "id": "sb",
+     "componente": "spark_batch",
+     "unidades": 1,
+     "ventana_s": 0,
+     "factor_salida": 0.01,
+     "retencion_dias": 0,
+     "compresion": 1,
+     "replicas": 1
+    },
+    {
+     "id": "train",
+     "componente": "entrenamiento_ml",
+     "unidades": 1,
+     "ventana_s": 0,
+     "factor_salida": 1,
+     "retencion_dias": 0,
+     "compresion": 1,
+     "replicas": 1
+    },
+    {
+     "id": "bi",
+     "componente": "panel_bi",
+     "unidades": 1,
+     "ventana_s": 0,
+     "factor_salida": 1,
+     "retencion_dias": 0,
+     "compresion": 1,
+     "replicas": 1,
+     "afecta_personas": false
+    }
+   ],
+   "aristas": [
+    {
+     "de": "sens",
+     "a": "edge",
+     "tipo": "flujo"
+    },
+    {
+     "de": "edge",
+     "a": "broker",
+     "tipo": "flujo"
+    },
+    {
+     "de": "broker",
+     "a": "cal",
+     "tipo": "flujo"
+    },
+    {
+     "de": "cal",
+     "a": "fl",
+     "tipo": "flujo"
+    },
+    {
+     "de": "fl",
+     "a": "inf",
+     "tipo": "flujo"
+    },
+    {
+     "de": "inf",
+     "a": "al",
+     "tipo": "flujo"
+    },
+    {
+     "de": "cal",
+     "a": "lake",
+     "tipo": "flujo"
+    },
+    {
+     "de": "lake",
+     "a": "sb",
+     "tipo": "flujo"
+    },
+    {
+     "de": "partes",
+     "a": "cdc",
+     "tipo": "flujo"
+    },
+    {
+     "de": "cdc",
+     "a": "sb",
+     "tipo": "flujo"
+    },
+    {
+     "de": "sb",
+     "a": "train",
+     "tipo": "flujo"
+    },
+    {
+     "de": "sb",
+     "a": "bi",
+     "tipo": "flujo"
+    },
+    {
+     "de": "train",
+     "a": "inf",
+     "tipo": "contexto"
+    }
+   ],
+   "objetivos": [
+    {
+     "id": "alerta",
+     "fuenteDisparo": "sens",
+     "consumidor": "al",
+     "fuentesNecesarias": [
+      "sens",
+      "partes"
+     ],
+     "slaSegundos": 5,
+     "critico": true,
+     "disponibilidadMinima": 0.999,
+     "esperado": {
+      "latencia_s": 1.0,
+      "disponibilidad": 0.9995,
+      "camino": [
+       "edge",
+       "broker",
+       "cal",
+       "fl",
+       "inf",
+       "al"
+      ]
+     },
+     "analitica": "predictiva"
+    },
+    {
+     "id": "hist",
+     "fuenteDisparo": "partes",
+     "consumidor": "bi",
+     "fuentesNecesarias": [
+      "sens",
+      "partes"
+     ],
+     "slaSegundos": 115200,
+     "critico": false,
+     "disponibilidadMinima": 0.9,
+     "esperado": {
+      "latencia_s": 86986.02,
+      "disponibilidad": 0.9703,
+      "camino": [
+       "cdc",
+       "sb",
+       "bi"
+      ]
+     },
+     "analitica": "descriptiva"
+    }
+   ],
+   "esperado": {
+    "coste_nodos": 1370,
+    "coste_almacenamiento": 68,
+    "coste_total": 1438,
+    "perdida": 0,
+    "utilizacion_maxima": 0.42,
+    "nota_minima": 90
+   },
+   "declaraciones": [
+    "sin_operario"
+   ],
+   "gobierno": [
+    {
+     "tipo": "controles",
+     "ambito": "almacenes",
+     "controles": [
+      "acceso_roles"
+     ]
+    },
+    {
+     "tipo": "retencion_maxima",
+     "dias": 365
+    },
+    {
+     "tipo": "declaracion",
+     "id": "sin_operario",
+     "texto": "Los partes no identifican al operario"
+    }
+   ]
+  },
+  {
+   "id": "reparto",
+   "nombre": "Reparto: rutas y retrasos",
+   "modo": "reto",
+   "presupuestoMes": 2050,
+   "fuentes": [
+    {
+     "id": "gps",
+     "registros_dia": 43200000.0,
+     "kb_registro": 0.2,
+     "factor_pico": 2,
+     "datos_personales": "si",
+     "origen": "remoto",
+     "defectos": []
+    },
+    {
+     "id": "ped",
+     "registros_dia": 100000.0,
+     "kb_registro": 1,
+     "factor_pico": 24,
+     "datos_personales": "si",
+     "origen": "interno",
+     "defectos": []
+    },
+    {
+     "id": "traf",
+     "registros_dia": 50000.0,
+     "kb_registro": 2,
+     "factor_pico": 1,
+     "datos_personales": "no",
+     "origen": "remoto",
+     "defectos": []
+    }
+   ],
+   "nodos": [
+    {
+     "id": "mqtt",
+     "componente": "pasarela_mqtt",
+     "unidades": 2,
+     "ventana_s": 0,
+     "factor_salida": 1,
+     "retencion_dias": 0,
+     "compresion": 1,
+     "replicas": 1,
+     "reintentos": true
+    },
+    {
+     "id": "broker",
+     "componente": "broker",
+     "unidades": 3,
+     "ventana_s": 0,
+     "factor_salida": 1,
+     "retencion_dias": 0,
+     "compresion": 1,
+     "replicas": 1,
+     "reintentos": false
+    },
+    {
+     "id": "anon",
+     "componente": "anonimizacion_seudonimizacion",
+     "unidades": 2,
+     "ventana_s": 0,
+     "factor_salida": 1,
+     "retencion_dias": 0,
+     "compresion": 1,
+     "replicas": 1
+    },
+    {
+     "id": "cal",
+     "componente": "calidad",
+     "unidades": 2,
+     "ventana_s": 0,
+     "factor_salida": 0.98,
+     "retencion_dias": 0,
+     "compresion": 1,
+     "replicas": 1,
+     "tratamientos": [
+      "validacion_esquema"
+     ]
+    },
+    {
+     "id": "ss",
+     "componente": "spark_microbatch",
+     "unidades": 2,
+     "ventana_s": 10,
+     "factor_salida": 1,
+     "retencion_dias": 0,
+     "compresion": 1,
+     "replicas": 1
+    },
+    {
+     "id": "kv",
+     "componente": "clave_valor",
+     "unidades": 3,
+     "ventana_s": 0,
+     "factor_salida": 1,
+     "retencion_dias": 0,
+     "compresion": 1,
+     "replicas": 1,
+     "controles": [
+      "cifrado",
+      "acceso_roles",
+      "finalidad",
+      "retencion"
+     ],
+     "copia_programada": false,
+     "uso_transaccional": false
+    },
+    {
+     "id": "inf",
+     "componente": "inferencia_ml",
+     "unidades": 2,
+     "ventana_s": 0,
+     "factor_salida": 1,
+     "retencion_dias": 0,
+     "compresion": 1,
+     "replicas": 1
+    },
+    {
+     "id": "rec",
+     "componente": "api_recomendacion",
+     "unidades": 2,
+     "ventana_s": 0,
+     "factor_salida": 1,
+     "retencion_dias": 0,
+     "compresion": 1,
+     "replicas": 1,
+     "afecta_personas": false
+    },
+    {
+     "id": "cdc",
+     "componente": "conector_batch",
+     "unidades": 1,
+     "ventana_s": 86400,
+     "factor_salida": 1,
+     "retencion_dias": 0,
+     "compresion": 1,
+     "replicas": 1,
+     "reintentos": false
+    },
+    {
+     "id": "anon2",
+     "componente": "anonimizacion_seudonimizacion",
+     "unidades": 1,
+     "ventana_s": 0,
+     "factor_salida": 1,
+     "retencion_dias": 0,
+     "compresion": 1,
+     "replicas": 1
+    },
+    {
+     "id": "api",
+     "componente": "api_directa",
+     "unidades": 1,
+     "ventana_s": 0,
+     "factor_salida": 1,
+     "retencion_dias": 0,
+     "compresion": 1,
+     "replicas": 1,
+     "reintentos": true
+    },
+    {
+     "id": "lh",
+     "componente": "lakehouse",
+     "unidades": 1,
+     "ventana_s": 0,
+     "factor_salida": 1,
+     "retencion_dias": 90,
+     "compresion": 4,
+     "replicas": 1,
+     "controles": [
+      "cifrado",
+      "acceso_roles",
+      "finalidad",
+      "retencion"
+     ],
+     "copia_programada": false,
+     "uso_transaccional": false
+    },
+    {
+     "id": "sql",
+     "componente": "sql_elt",
+     "unidades": 1,
+     "ventana_s": 0,
+     "factor_salida": 0.1,
+     "retencion_dias": 0,
+     "compresion": 1,
+     "replicas": 1
+    },
+    {
+     "id": "train",
+     "componente": "entrenamiento_ml",
+     "unidades": 1,
+     "ventana_s": 0,
+     "factor_salida": 1,
+     "retencion_dias": 0,
+     "compresion": 1,
+     "replicas": 1
+    },
+    {
+     "id": "bi",
+     "componente": "panel_bi",
+     "unidades": 1,
+     "ventana_s": 0,
+     "factor_salida": 1,
+     "retencion_dias": 0,
+     "compresion": 1,
+     "replicas": 1,
+     "afecta_personas": false
+    }
+   ],
+   "aristas": [
+    {
+     "de": "gps",
+     "a": "mqtt",
+     "tipo": "flujo"
+    },
+    {
+     "de": "mqtt",
+     "a": "broker",
+     "tipo": "flujo"
+    },
+    {
+     "de": "traf",
+     "a": "api",
+     "tipo": "flujo"
+    },
+    {
+     "de": "api",
+     "a": "broker",
+     "tipo": "flujo"
+    },
+    {
+     "de": "broker",
+     "a": "anon",
+     "tipo": "flujo"
+    },
+    {
+     "de": "anon",
+     "a": "cal",
+     "tipo": "flujo"
+    },
+    {
+     "de": "cal",
+     "a": "ss",
+     "tipo": "flujo"
+    },
+    {
+     "de": "ss",
+     "a": "kv",
+     "tipo": "flujo"
+    },
+    {
+     "de": "kv",
+     "a": "inf",
+     "tipo": "flujo"
+    },
+    {
+     "de": "inf",
+     "a": "rec",
+     "tipo": "flujo"
+    },
+    {
+     "de": "cal",
+     "a": "lh",
+     "tipo": "flujo"
+    },
+    {
+     "de": "ped",
+     "a": "cdc",
+     "tipo": "flujo"
+    },
+    {
+     "de": "cdc",
+     "a": "anon2",
+     "tipo": "flujo"
+    },
+    {
+     "de": "anon2",
+     "a": "lh",
+     "tipo": "flujo"
+    },
+    {
+     "de": "lh",
+     "a": "sql",
+     "tipo": "flujo"
+    },
+    {
+     "de": "sql",
+     "a": "bi",
+     "tipo": "flujo"
+    },
+    {
+     "de": "sql",
+     "a": "train",
+     "tipo": "flujo"
+    },
+    {
+     "de": "train",
+     "a": "inf",
+     "tipo": "contexto"
+    }
+   ],
+   "objetivos": [
+    {
+     "id": "ruta",
+     "fuenteDisparo": "gps",
+     "consumidor": "rec",
+     "fuentesNecesarias": [
+      "gps",
+      "traf"
+     ],
+     "slaSegundos": 30,
+     "critico": true,
+     "disponibilidadMinima": 0.999,
+     "esperado": {
+      "latencia_s": 11.0,
+      "disponibilidad": 0.9994,
+      "camino": [
+       "mqtt",
+       "broker",
+       "anon",
+       "cal",
+       "ss",
+       "kv",
+       "inf",
+       "rec"
+      ]
+     },
+     "analitica": "prescriptiva"
+    },
+    {
+     "id": "cuadro",
+     "fuenteDisparo": "ped",
+     "consumidor": "bi",
+     "fuentesNecesarias": [
+      "gps",
+      "ped"
+     ],
+     "slaSegundos": 115200,
+     "critico": false,
+     "disponibilidadMinima": 0.9,
+     "esperado": {
+      "latencia_s": 86517.92,
+      "disponibilidad": 0.951,
+      "camino": [
+       "cdc",
+       "anon2",
+       "lh",
+       "sql",
+       "bi"
+      ]
+     },
+     "analitica": "descriptiva"
+    }
+   ],
+   "esperado": {
+    "coste_nodos": 1725,
+    "coste_almacenamiento": 5,
+    "coste_total": 1730,
+    "perdida": 0,
+    "utilizacion_maxima": 0.103,
+    "nota_minima": 90
+   },
+   "declaraciones": [
+    "informar_conductores",
+    "minimizacion"
+   ],
+   "gobierno": [
+    {
+     "tipo": "declaracion",
+     "id": "informar_conductores",
+     "texto": "Informar a los conductores"
+    },
+    {
+     "tipo": "declaracion",
+     "id": "minimizacion",
+     "texto": "Minimización de datos"
+    },
+    {
+     "tipo": "retencion_maxima",
+     "dias": 90
+    }
+   ]
+  },
+  {
+   "id": "trafico",
+   "nombre": "Tráfico urbano",
+   "modo": "reto",
+   "presupuestoMes": 1500,
+   "fuentes": [
+    {
+     "id": "sens",
+     "registros_dia": 25920000,
+     "kb_registro": 0.3,
+     "factor_pico": 3,
+     "datos_personales": "no",
+     "origen": "remoto",
+     "defectos": []
+    },
+    {
+     "id": "cam",
+     "registros_dia": 288000,
+     "kb_registro": 100,
+     "factor_pico": 2,
+     "datos_personales": "si",
+     "origen": "remoto",
+     "defectos": []
+    }
+   ],
+   "nodos": [
+    {
+     "id": "edge",
+     "componente": "edge",
+     "unidades": 2,
+     "ventana_s": 0,
+     "factor_salida": 0.001,
+     "retencion_dias": 0,
+     "compresion": 1,
+     "replicas": 1,
+     "reintentos": true,
+     "tratamientos": [
+      "anonimizacion"
+     ]
+    },
+    {
+     "id": "mqtt",
+     "componente": "pasarela_mqtt",
+     "unidades": 2,
+     "ventana_s": 0,
+     "factor_salida": 1,
+     "retencion_dias": 0,
+     "compresion": 1,
+     "replicas": 1,
+     "reintentos": true
+    },
+    {
+     "id": "broker",
+     "componente": "broker",
+     "unidades": 3,
+     "ventana_s": 0,
+     "factor_salida": 1,
+     "retencion_dias": 0,
+     "compresion": 1,
+     "replicas": 1,
+     "reintentos": false
+    },
+    {
+     "id": "cal",
+     "componente": "calidad",
+     "unidades": 2,
+     "ventana_s": 0,
+     "factor_salida": 0.98,
+     "retencion_dias": 0,
+     "compresion": 1,
+     "replicas": 1,
+     "tratamientos": [
+      "validacion_esquema"
+     ]
+    },
+    {
+     "id": "ss",
+     "componente": "spark_microbatch",
+     "unidades": 2,
+     "ventana_s": 60,
+     "factor_salida": 0.1,
+     "retencion_dias": 0,
+     "compresion": 1,
+     "replicas": 1
+    },
+    {
+     "id": "wide",
+     "componente": "columnas_anchas",
+     "unidades": 3,
+     "ventana_s": 0,
+     "factor_salida": 1,
+     "retencion_dias": 730,
+     "compresion": 2,
+     "replicas": 3,
+     "controles": [
+      "retencion"
+     ],
+     "copia_programada": false,
+     "uso_transaccional": false
+    },
+    {
+     "id": "bi",
+     "componente": "panel_bi",
+     "unidades": 2,
+     "ventana_s": 0,
+     "factor_salida": 1,
+     "retencion_dias": 0,
+     "compresion": 1,
+     "replicas": 1,
+     "afecta_personas": false
+    },
+    {
+     "id": "lake",
+     "componente": "objetos",
+     "unidades": 1,
+     "ventana_s": 0,
+     "factor_salida": 1,
+     "retencion_dias": 730,
+     "compresion": 4,
+     "replicas": 1,
+     "controles": [
+      "retencion"
+     ],
+     "copia_programada": false,
+     "uso_transaccional": false
+    },
+    {
+     "id": "sql",
+     "componente": "sql_elt",
+     "unidades": 1,
+     "ventana_s": 0,
+     "factor_salida": 0.1,
+     "retencion_dias": 0,
+     "compresion": 1,
+     "replicas": 1
+    },
+    {
+     "id": "rep",
+     "componente": "informe",
+     "unidades": 1,
+     "ventana_s": 0,
+     "factor_salida": 1,
+     "retencion_dias": 0,
+     "compresion": 1,
+     "replicas": 1,
+     "afecta_personas": false
+    }
+   ],
+   "aristas": [
+    {
+     "de": "cam",
+     "a": "edge",
+     "tipo": "flujo"
+    },
+    {
+     "de": "edge",
+     "a": "broker",
+     "tipo": "flujo"
+    },
+    {
+     "de": "sens",
+     "a": "mqtt",
+     "tipo": "flujo"
+    },
+    {
+     "de": "mqtt",
+     "a": "broker",
+     "tipo": "flujo"
+    },
+    {
+     "de": "broker",
+     "a": "cal",
+     "tipo": "flujo"
+    },
+    {
+     "de": "cal",
+     "a": "ss",
+     "tipo": "flujo"
+    },
+    {
+     "de": "ss",
+     "a": "wide",
+     "tipo": "flujo"
+    },
+    {
+     "de": "wide",
+     "a": "bi",
+     "tipo": "flujo"
+    },
+    {
+     "de": "cal",
+     "a": "lake",
+     "tipo": "flujo"
+    },
+    {
+     "de": "lake",
+     "a": "sql",
+     "tipo": "flujo"
+    },
+    {
+     "de": "sql",
+     "a": "rep",
+     "tipo": "flujo"
+    }
+   ],
+   "objetivos": [
+    {
+     "id": "mapa",
+     "fuenteDisparo": "sens",
+     "consumidor": "bi",
+     "fuentesNecesarias": [
+      "sens",
+      "cam"
+     ],
+     "slaSegundos": 120,
+     "critico": true,
+     "disponibilidadMinima": 0.999,
+     "esperado": {
+      "latencia_s": 61.76,
+      "disponibilidad": 0.9996,
+      "camino": [
+       "mqtt",
+       "broker",
+       "cal",
+       "ss",
+       "wide",
+       "bi"
+      ]
+     },
+     "analitica": "descriptiva"
+    },
+    {
+     "id": "informe",
+     "fuenteDisparo": "sens",
+     "consumidor": "rep",
+     "fuentesNecesarias": [
+      "sens",
+      "cam"
+     ],
+     "slaSegundos": 115200,
+     "critico": false,
+     "disponibilidadMinima": 0.9,
+     "esperado": {
+      "latencia_s": 131.16,
+      "disponibilidad": 0.9701,
+      "camino": [
+       "mqtt",
+       "broker",
+       "cal",
+       "lake",
+       "sql",
+       "rep"
+      ]
+     },
+     "analitica": "descriptiva"
+    }
+   ],
+   "esperado": {
+    "coste_nodos": 1210,
+    "coste_almacenamiento": 81,
+    "coste_total": 1291,
+    "perdida": 0,
+    "utilizacion_maxima": 0.07,
+    "nota_minima": 90
+   },
+   "declaraciones": [],
+   "gobierno": [
+    {
+     "tipo": "minimizacion_en_origen"
+    },
+    {
+     "tipo": "retencion_maxima",
+     "dias": 730
+    }
+   ]
+  },
+  {
+   "id": "musica",
+   "nombre": "Música en streaming",
+   "modo": "reto",
+   "presupuestoMes": 2000,
+   "fuentes": [
+    {
+     "id": "rep_",
+     "registros_dia": 20000000.0,
+     "kb_registro": 0.5,
+     "factor_pico": 5,
+     "datos_personales": "si",
+     "origen": "interno",
+     "defectos": []
+    },
+    {
+     "id": "audio",
+     "registros_dia": 2000,
+     "kb_registro": 8000,
+     "factor_pico": 1,
+     "datos_personales": "no",
+     "origen": "interno",
+     "defectos": []
+    },
+    {
+     "id": "usu",
+     "registros_dia": 200000.0,
+     "kb_registro": 1,
+     "factor_pico": 24,
+     "datos_personales": "si",
+     "origen": "interno",
+     "defectos": []
+    }
+   ],
+   "nodos": [
+    {
+     "id": "broker",
+     "componente": "broker",
+     "unidades": 3,
+     "ventana_s": 0,
+     "factor_salida": 1,
+     "retencion_dias": 0,
+     "compresion": 1,
+     "replicas": 1,
+     "reintentos": false
+    },
+    {
+     "id": "anon",
+     "componente": "anonimizacion_seudonimizacion",
+     "unidades": 2,
+     "ventana_s": 0,
+     "factor_salida": 1,
+     "retencion_dias": 0,
+     "compresion": 1,
+     "replicas": 1
+    },
+    {
+     "id": "ss",
+     "componente": "spark_microbatch",
+     "unidades": 2,
+     "ventana_s": 2,
+     "factor_salida": 1,
+     "retencion_dias": 0,
+     "compresion": 1,
+     "replicas": 1
+    },
+    {
+     "id": "kv",
+     "componente": "clave_valor",
+     "unidades": 3,
+     "ventana_s": 0,
+     "factor_salida": 1,
+     "retencion_dias": 0,
+     "compresion": 1,
+     "replicas": 1,
+     "controles": [
+      "cifrado",
+      "acceso_roles",
+      "finalidad",
+      "retencion"
+     ],
+     "copia_programada": false,
+     "uso_transaccional": false
+    },
+    {
+     "id": "inf",
+     "componente": "inferencia_ml",
+     "unidades": 2,
+     "ventana_s": 0,
+     "factor_salida": 1,
+     "retencion_dias": 0,
+     "compresion": 1,
+     "replicas": 1
+    },
+    {
+     "id": "rec",
+     "componente": "api_recomendacion",
+     "unidades": 2,
+     "ventana_s": 0,
+     "factor_salida": 1,
+     "retencion_dias": 0,
+     "compresion": 1,
+     "replicas": 1,
+     "afecta_personas": false
+    },
+    {
+     "id": "cdc",
+     "componente": "conector_batch",
+     "unidades": 1,
+     "ventana_s": 86400,
+     "factor_salida": 1,
+     "retencion_dias": 0,
+     "compresion": 1,
+     "replicas": 1,
+     "reintentos": false
+    },
+    {
+     "id": "lake",
+     "componente": "objetos",
+     "unidades": 1,
+     "ventana_s": 0,
+     "factor_salida": 1,
+     "retencion_dias": 365,
+     "compresion": 1,
+     "replicas": 1,
+     "controles": [
+      "retencion"
+     ],
+     "copia_programada": false,
+     "uso_transaccional": false
+    },
+    {
+     "id": "vec",
+     "componente": "vectorizacion",
+     "unidades": 1,
+     "ventana_s": 0,
+     "factor_salida": 0.01,
+     "retencion_dias": 0,
+     "compresion": 1,
+     "replicas": 1
+    },
+    {
+     "id": "cdc2",
+     "componente": "conector_batch",
+     "unidades": 1,
+     "ventana_s": 86400,
+     "factor_salida": 1,
+     "retencion_dias": 0,
+     "compresion": 1,
+     "replicas": 1,
+     "reintentos": false
+    },
+    {
+     "id": "anon2",
+     "componente": "anonimizacion_seudonimizacion",
+     "unidades": 1,
+     "ventana_s": 0,
+     "factor_salida": 1,
+     "retencion_dias": 0,
+     "compresion": 1,
+     "replicas": 1
+    },
+    {
+     "id": "lh",
+     "componente": "lakehouse",
+     "unidades": 1,
+     "ventana_s": 0,
+     "factor_salida": 1,
+     "retencion_dias": 365,
+     "compresion": 4,
+     "replicas": 1,
+     "controles": [
+      "cifrado",
+      "acceso_roles",
+      "finalidad",
+      "retencion"
+     ],
+     "copia_programada": false,
+     "uso_transaccional": false
+    },
+    {
+     "id": "sql",
+     "componente": "sql_elt",
+     "unidades": 1,
+     "ventana_s": 0,
+     "factor_salida": 0.1,
+     "retencion_dias": 0,
+     "compresion": 1,
+     "replicas": 1
+    },
+    {
+     "id": "bi",
+     "componente": "panel_bi",
+     "unidades": 1,
+     "ventana_s": 0,
+     "factor_salida": 1,
+     "retencion_dias": 0,
+     "compresion": 1,
+     "replicas": 1,
+     "afecta_personas": false
+    }
+   ],
+   "aristas": [
+    {
+     "de": "rep_",
+     "a": "broker",
+     "tipo": "flujo"
+    },
+    {
+     "de": "broker",
+     "a": "anon",
+     "tipo": "flujo"
+    },
+    {
+     "de": "anon",
+     "a": "ss",
+     "tipo": "flujo"
+    },
+    {
+     "de": "ss",
+     "a": "kv",
+     "tipo": "flujo"
+    },
+    {
+     "de": "kv",
+     "a": "inf",
+     "tipo": "flujo"
+    },
+    {
+     "de": "inf",
+     "a": "rec",
+     "tipo": "flujo"
+    },
+    {
+     "de": "audio",
+     "a": "cdc",
+     "tipo": "flujo"
+    },
+    {
+     "de": "cdc",
+     "a": "lake",
+     "tipo": "flujo"
+    },
+    {
+     "de": "lake",
+     "a": "vec",
+     "tipo": "flujo"
+    },
+    {
+     "de": "anon",
+     "a": "lh",
+     "tipo": "flujo"
+    },
+    {
+     "de": "usu",
+     "a": "cdc2",
+     "tipo": "flujo"
+    },
+    {
+     "de": "cdc2",
+     "a": "anon2",
+     "tipo": "flujo"
+    },
+    {
+     "de": "anon2",
+     "a": "lh",
+     "tipo": "flujo"
+    },
+    {
+     "de": "lh",
+     "a": "sql",
+     "tipo": "flujo"
+    },
+    {
+     "de": "sql",
+     "a": "bi",
+     "tipo": "flujo"
+    },
+    {
+     "de": "vec",
+     "a": "inf",
+     "tipo": "contexto"
+    }
+   ],
+   "objetivos": [
+    {
+     "id": "reco",
+     "fuenteDisparo": "rep_",
+     "consumidor": "rec",
+     "fuentesNecesarias": [
+      "rep_",
+      "audio"
+     ],
+     "slaSegundos": 5,
+     "critico": true,
+     "disponibilidadMinima": 0.999,
+     "esperado": {
+      "latencia_s": 2.8,
+      "disponibilidad": 0.9996,
+      "camino": [
+       "broker",
+       "anon",
+       "ss",
+       "kv",
+       "inf",
+       "rec"
+      ]
+     },
+     "analitica": "predictiva"
+    },
+    {
+     "id": "derechos",
+     "fuenteDisparo": "usu",
+     "consumidor": "bi",
+     "fuentesNecesarias": [
+      "rep_",
+      "usu"
+     ],
+     "slaSegundos": 115200,
+     "critico": false,
+     "disponibilidadMinima": 0.9,
+     "esperado": {
+      "latencia_s": 86539.1,
+      "disponibilidad": 0.951,
+      "camino": [
+       "cdc2",
+       "anon2",
+       "lh",
+       "sql",
+       "bi"
+      ]
+     },
+     "analitica": "descriptiva"
+    }
+   ],
+   "esperado": {
+    "coste_nodos": 1630,
+    "coste_almacenamiento": 151,
+    "coste_total": 1781,
+    "perdida": 0,
+    "utilizacion_maxima": 0.1215,
+    "nota_minima": 90
+   },
+   "declaraciones": [
+    "base_juridica"
+   ],
+   "gobierno": [
+    {
+     "tipo": "seudonimizacion_antes_de_almacenar"
+    },
+    {
+     "tipo": "declaracion",
+     "id": "base_juridica",
+     "texto": "Base jurídica del tratamiento"
+    },
+    {
+     "tipo": "retencion_maxima",
+     "dias": 365
+    }
+   ]
+  },
+  {
+   "id": "freshmart",
+   "nombre": "FreshMart",
+   "modo": "reto",
+   "presupuestoMes": 1950,
+   "fuentes": [
+    {
+     "id": "ventas",
+     "registros_dia": 1000000.0,
+     "kb_registro": 1,
+     "factor_pico": 24,
+     "datos_personales": "no",
+     "origen": "interno",
+     "defectos": []
+    },
+    {
+     "id": "inv",
+     "registros_dia": 500000.0,
+     "kb_registro": 0.5,
+     "factor_pico": 24,
+     "datos_personales": "no",
+     "origen": "interno",
+     "defectos": []
+    },
+    {
+     "id": "cli",
+     "registros_dia": 100000.0,
+     "kb_registro": 1,
+     "factor_pico": 24,
+     "datos_personales": "si",
+     "origen": "interno",
+     "defectos": []
+    },
+    {
+     "id": "web",
+     "registros_dia": 2000000.0,
+     "kb_registro": 2,
+     "factor_pico": 4,
+     "datos_personales": "si",
+     "origen": "interno",
+     "defectos": []
+    },
+    {
+     "id": "sens",
+     "registros_dia": 5000000.0,
+     "kb_registro": 0.2,
+     "factor_pico": 2,
+     "datos_personales": "no",
+     "origen": "remoto",
+     "defectos": []
+    },
+    {
+     "id": "ate",
+     "registros_dia": 5000.0,
+     "kb_registro": 5,
+     "factor_pico": 1,
+     "datos_personales": "si",
+     "origen": "interno",
+     "defectos": []
+    }
+   ],
+   "nodos": [
+    {
+     "id": "mqtt",
+     "componente": "pasarela_mqtt",
+     "unidades": 2,
+     "ventana_s": 0,
+     "factor_salida": 1,
+     "retencion_dias": 0,
+     "compresion": 1,
+     "replicas": 1,
+     "reintentos": true
+    },
+    {
+     "id": "broker",
+     "componente": "broker",
+     "unidades": 3,
+     "ventana_s": 0,
+     "factor_salida": 1,
+     "retencion_dias": 0,
+     "compresion": 1,
+     "replicas": 1,
+     "reintentos": false
+    },
+    {
+     "id": "cal",
+     "componente": "calidad",
+     "unidades": 2,
+     "ventana_s": 0,
+     "factor_salida": 0.98,
+     "retencion_dias": 0,
+     "compresion": 1,
+     "replicas": 1,
+     "tratamientos": [
+      "validacion_esquema"
+     ]
+    },
+    {
+     "id": "fl",
+     "componente": "flink",
+     "unidades": 2,
+     "ventana_s": 0,
+     "factor_salida": 0.01,
+     "retencion_dias": 0,
+     "compresion": 1,
+     "replicas": 1
+    },
+    {
+     "id": "al",
+     "componente": "alerta",
+     "unidades": 2,
+     "ventana_s": 0,
+     "factor_salida": 1,
+     "retencion_dias": 0,
+     "compresion": 1,
+     "replicas": 1,
+     "afecta_personas": false
+    },
+    {
+     "id": "cdc",
+     "componente": "conector_batch",
+     "unidades": 1,
+     "ventana_s": 86400,
+     "factor_salida": 1,
+     "retencion_dias": 0,
+     "compresion": 1,
+     "replicas": 1,
+     "reintentos": false
+    },
+    {
+     "id": "lake",
+     "componente": "objetos",
+     "unidades": 1,
+     "ventana_s": 0,
+     "factor_salida": 1,
+     "retencion_dias": 30,
+     "compresion": 1,
+     "replicas": 1,
+     "controles": [
+      "cifrado",
+      "acceso_roles",
+      "finalidad",
+      "retencion"
+     ],
+     "copia_programada": false,
+     "uso_transaccional": false,
+     "zona": "raw"
+    },
+    {
+     "id": "anon",
+     "componente": "anonimizacion_seudonimizacion",
+     "unidades": 1,
+     "ventana_s": 0,
+     "factor_salida": 1,
+     "retencion_dias": 0,
+     "compresion": 1,
+     "replicas": 1
+    },
+    {
+     "id": "vec",
+     "componente": "vectorizacion",
+     "unidades": 1,
+     "ventana_s": 0,
+     "factor_salida": 0.01,
+     "retencion_dias": 0,
+     "compresion": 1,
+     "replicas": 1
+    },
+    {
+     "id": "lh",
+     "componente": "lakehouse",
+     "unidades": 1,
+     "ventana_s": 0,
+     "factor_salida": 1,
+     "retencion_dias": 1825,
+     "compresion": 4,
+     "replicas": 1,
+     "controles": [
+      "cifrado",
+      "acceso_roles",
+      "finalidad",
+      "retencion"
+     ],
+     "copia_programada": false,
+     "uso_transaccional": false
+    },
+    {
+     "id": "sql",
+     "componente": "sql_elt",
+     "unidades": 1,
+     "ventana_s": 0,
+     "factor_salida": 0.1,
+     "retencion_dias": 0,
+     "compresion": 1,
+     "replicas": 1
+    },
+    {
+     "id": "bi",
+     "componente": "panel_bi",
+     "unidades": 1,
+     "ventana_s": 0,
+     "factor_salida": 1,
+     "retencion_dias": 0,
+     "compresion": 1,
+     "replicas": 1,
+     "afecta_personas": false
+    },
+    {
+     "id": "train",
+     "componente": "entrenamiento_ml",
+     "unidades": 1,
+     "ventana_s": 0,
+     "factor_salida": 1,
+     "retencion_dias": 0,
+     "compresion": 1,
+     "replicas": 1
+    },
+    {
+     "id": "inf",
+     "componente": "inferencia_ml",
+     "unidades": 1,
+     "ventana_s": 0,
+     "factor_salida": 1,
+     "retencion_dias": 0,
+     "compresion": 1,
+     "replicas": 1
+    },
+    {
+     "id": "rep",
+     "componente": "informe",
+     "unidades": 1,
+     "ventana_s": 0,
+     "factor_salida": 1,
+     "retencion_dias": 0,
+     "compresion": 1,
+     "replicas": 1,
+     "afecta_personas": false
+    },
+    {
+     "id": "cdc2",
+     "componente": "conector_batch",
+     "unidades": 1,
+     "ventana_s": 86400,
+     "factor_salida": 1,
+     "retencion_dias": 0,
+     "compresion": 1,
+     "replicas": 1,
+     "reintentos": false
+    },
+    {
+     "id": "anon2",
+     "componente": "anonimizacion_seudonimizacion",
+     "unidades": 1,
+     "ventana_s": 0,
+     "factor_salida": 1,
+     "retencion_dias": 0,
+     "compresion": 1,
+     "replicas": 1
+    }
+   ],
+   "aristas": [
+    {
+     "de": "sens",
+     "a": "mqtt",
+     "tipo": "flujo"
+    },
+    {
+     "de": "mqtt",
+     "a": "broker",
+     "tipo": "flujo"
+    },
+    {
+     "de": "web",
+     "a": "broker",
+     "tipo": "flujo"
+    },
+    {
+     "de": "broker",
+     "a": "cal",
+     "tipo": "flujo"
+    },
+    {
+     "de": "cal",
+     "a": "fl",
+     "tipo": "flujo"
+    },
+    {
+     "de": "fl",
+     "a": "al",
+     "tipo": "flujo"
+    },
+    {
+     "de": "cal",
+     "a": "anon",
+     "tipo": "flujo"
+    },
+    {
+     "de": "ventas",
+     "a": "cdc",
+     "tipo": "flujo"
+    },
+    {
+     "de": "inv",
+     "a": "cdc",
+     "tipo": "flujo"
+    },
+    {
+     "de": "cli",
+     "a": "cdc",
+     "tipo": "flujo"
+    },
+    {
+     "de": "cdc",
+     "a": "lake",
+     "tipo": "flujo"
+    },
+    {
+     "de": "lake",
+     "a": "anon",
+     "tipo": "flujo"
+    },
+    {
+     "de": "anon",
+     "a": "lh",
+     "tipo": "flujo"
+    },
+    {
+     "de": "lh",
+     "a": "sql",
+     "tipo": "flujo"
+    },
+    {
+     "de": "sql",
+     "a": "bi",
+     "tipo": "flujo"
+    },
+    {
+     "de": "sql",
+     "a": "inf",
+     "tipo": "flujo"
+    },
+    {
+     "de": "inf",
+     "a": "rep",
+     "tipo": "flujo"
+    },
+    {
+     "de": "sql",
+     "a": "train",
+     "tipo": "flujo"
+    },
+    {
+     "de": "ate",
+     "a": "cdc2",
+     "tipo": "flujo"
+    },
+    {
+     "de": "cdc2",
+     "a": "anon2",
+     "tipo": "flujo"
+    },
+    {
+     "de": "anon2",
+     "a": "vec",
+     "tipo": "flujo"
+    },
+    {
+     "de": "vec",
+     "a": "lh",
+     "tipo": "flujo"
+    },
+    {
+     "de": "train",
+     "a": "inf",
+     "tipo": "contexto"
+    }
+   ],
+   "objetivos": [
+    {
+     "id": "frio",
+     "fuenteDisparo": "sens",
+     "consumidor": "al",
+     "fuentesNecesarias": [
+      "sens"
+     ],
+     "slaSegundos": 30,
+     "critico": true,
+     "disponibilidadMinima": 0.999,
+     "esperado": {
+      "latencia_s": 0.95,
+      "disponibilidad": 0.9996,
+      "camino": [
+       "mqtt",
+       "broker",
+       "cal",
+       "fl",
+       "al"
+      ]
+     },
+     "analitica": "descriptiva"
+    },
+    {
+     "id": "diario",
+     "fuenteDisparo": "ventas",
+     "consumidor": "bi",
+     "fuentesNecesarias": [
+      "ventas",
+      "inv",
+      "cli",
+      "web"
+     ],
+     "slaSegundos": 115200,
+     "critico": false,
+     "disponibilidadMinima": 0.9,
+     "esperado": {
+      "latencia_s": 86513.03,
+      "disponibilidad": 0.9415,
+      "camino": [
+       "cdc",
+       "lake",
+       "anon",
+       "lh",
+       "sql",
+       "bi"
+      ]
+     },
+     "analitica": "descriptiva"
+    },
+    {
+     "id": "prev",
+     "fuenteDisparo": "ventas",
+     "consumidor": "rep",
+     "fuentesNecesarias": [
+      "ventas",
+      "inv"
+     ],
+     "slaSegundos": 115200,
+     "critico": false,
+     "disponibilidadMinima": 0.9,
+     "esperado": {
+      "latencia_s": 86542.13,
+      "disponibilidad": 0.9321,
+      "camino": [
+       "cdc",
+       "lake",
+       "anon",
+       "lh",
+       "sql",
+       "inf",
+       "rep"
+      ]
+     },
+     "analitica": "predictiva"
+    }
+   ],
+   "esperado": {
+    "coste_nodos": 1580,
+    "coste_almacenamiento": 69,
+    "coste_total": 1649,
+    "perdida": 0,
+    "utilizacion_maxima": 0.0222,
+    "nota_minima": 90
+   },
+   "declaraciones": [
+    "finalidad_promociones",
+    "retencion_por_fuente"
+   ],
+   "gobierno": [
+    {
+     "tipo": "controles",
+     "ambito": "zona_raw",
+     "controles": [
+      "cifrado",
+      "acceso_roles",
+      "finalidad",
+      "retencion"
+     ]
+    },
+    {
+     "tipo": "declaracion",
+     "id": "finalidad_promociones",
+     "texto": "Finalidad de las promociones"
+    },
+    {
+     "tipo": "declaracion",
+     "id": "retencion_por_fuente",
+     "texto": "Retención por fuente"
+    }
+   ]
+  },
+  {
+   "id": "fraude",
+   "nombre": "Fraude bancario",
+   "modo": "reto",
+   "presupuestoMes": 2250,
+   "fuentes": [
+    {
+     "id": "tx",
+     "registros_dia": 3000000.0,
+     "kb_registro": 1,
+     "factor_pico": 5,
+     "datos_personales": "si",
+     "origen": "interno",
+     "defectos": []
+    },
+    {
+     "id": "cli",
+     "registros_dia": 50000.0,
+     "kb_registro": 1,
+     "factor_pico": 24,
+     "datos_personales": "si",
+     "origen": "interno",
+     "defectos": []
+    }
+   ],
+   "nodos": [
+    {
+     "id": "broker",
+     "componente": "broker",
+     "unidades": 3,
+     "ventana_s": 0,
+     "factor_salida": 1,
+     "retencion_dias": 0,
+     "compresion": 1,
+     "replicas": 1,
+     "reintentos": false
+    },
+    {
+     "id": "anon",
+     "componente": "anonimizacion_seudonimizacion",
+     "unidades": 2,
+     "ventana_s": 0,
+     "factor_salida": 1,
+     "retencion_dias": 0,
+     "compresion": 1,
+     "replicas": 1
+    },
+    {
+     "id": "fl",
+     "componente": "flink",
+     "unidades": 2,
+     "ventana_s": 0,
+     "factor_salida": 1,
+     "retencion_dias": 0,
+     "compresion": 1,
+     "replicas": 1
+    },
+    {
+     "id": "graf",
+     "componente": "grafos",
+     "unidades": 2,
+     "ventana_s": 0,
+     "factor_salida": 1,
+     "retencion_dias": 90,
+     "compresion": 1,
+     "replicas": 1,
+     "controles": [
+      "cifrado",
+      "acceso_roles",
+      "finalidad",
+      "retencion"
+     ],
+     "copia_programada": false,
+     "uso_transaccional": false
+    },
+    {
+     "id": "inf",
+     "componente": "inferencia_ml",
+     "unidades": 2,
+     "ventana_s": 0,
+     "factor_salida": 0.01,
+     "retencion_dias": 0,
+     "compresion": 1,
+     "replicas": 1
+    },
+    {
+     "id": "al",
+     "componente": "alerta",
+     "unidades": 2,
+     "ventana_s": 0,
+     "factor_salida": 1,
+     "retencion_dias": 0,
+     "compresion": 1,
+     "replicas": 1,
+     "afecta_personas": true
+    },
+    {
+     "id": "cdc",
+     "componente": "conector_batch",
+     "unidades": 1,
+     "ventana_s": 86400,
+     "factor_salida": 1,
+     "retencion_dias": 0,
+     "compresion": 1,
+     "replicas": 1,
+     "reintentos": false
+    },
+    {
+     "id": "anon2",
+     "componente": "anonimizacion_seudonimizacion",
+     "unidades": 1,
+     "ventana_s": 0,
+     "factor_salida": 1,
+     "retencion_dias": 0,
+     "compresion": 1,
+     "replicas": 1
+    },
+    {
+     "id": "lh",
+     "componente": "lakehouse",
+     "unidades": 1,
+     "ventana_s": 0,
+     "factor_salida": 1,
+     "retencion_dias": 1825,
+     "compresion": 4,
+     "replicas": 1,
+     "controles": [
+      "cifrado",
+      "acceso_roles",
+      "finalidad",
+      "retencion"
+     ],
+     "copia_programada": false,
+     "uso_transaccional": false
+    },
+    {
+     "id": "sql",
+     "componente": "sql_elt",
+     "unidades": 1,
+     "ventana_s": 0,
+     "factor_salida": 0.1,
+     "retencion_dias": 0,
+     "compresion": 1,
+     "replicas": 1
+    },
+    {
+     "id": "train",
+     "componente": "entrenamiento_ml",
+     "unidades": 1,
+     "ventana_s": 0,
+     "factor_salida": 1,
+     "retencion_dias": 0,
+     "compresion": 1,
+     "replicas": 1
+    },
+    {
+     "id": "bi",
+     "componente": "panel_bi",
+     "unidades": 1,
+     "ventana_s": 0,
+     "factor_salida": 1,
+     "retencion_dias": 0,
+     "compresion": 1,
+     "replicas": 1,
+     "afecta_personas": false
+    },
+    {
+     "id": "sup",
+     "componente": "supervision_humana",
+     "unidades": 1,
+     "ventana_s": 0,
+     "factor_salida": 1,
+     "retencion_dias": 0,
+     "compresion": 1,
+     "replicas": 1,
+     "afecta_personas": false
+    }
+   ],
+   "aristas": [
+    {
+     "de": "tx",
+     "a": "broker",
+     "tipo": "flujo"
+    },
+    {
+     "de": "broker",
+     "a": "anon",
+     "tipo": "flujo"
+    },
+    {
+     "de": "anon",
+     "a": "fl",
+     "tipo": "flujo"
+    },
+    {
+     "de": "fl",
+     "a": "graf",
+     "tipo": "flujo"
+    },
+    {
+     "de": "graf",
+     "a": "inf",
+     "tipo": "flujo"
+    },
+    {
+     "de": "inf",
+     "a": "al",
+     "tipo": "flujo"
+    },
+    {
+     "de": "anon",
+     "a": "lh",
+     "tipo": "flujo"
+    },
+    {
+     "de": "cli",
+     "a": "cdc",
+     "tipo": "flujo"
+    },
+    {
+     "de": "cdc",
+     "a": "anon2",
+     "tipo": "flujo"
+    },
+    {
+     "de": "anon2",
+     "a": "lh",
+     "tipo": "flujo"
+    },
+    {
+     "de": "lh",
+     "a": "sql",
+     "tipo": "flujo"
+    },
+    {
+     "de": "sql",
+     "a": "bi",
+     "tipo": "flujo"
+    },
+    {
+     "de": "sql",
+     "a": "train",
+     "tipo": "flujo"
+    },
+    {
+     "de": "train",
+     "a": "inf",
+     "tipo": "contexto"
+    },
+    {
+     "de": "sup",
+     "a": "al",
+     "tipo": "contexto"
+    }
+   ],
+   "objetivos": [
+    {
+     "id": "bloqueo",
+     "fuenteDisparo": "tx",
+     "consumidor": "al",
+     "fuentesNecesarias": [
+      "tx"
+     ],
+     "slaSegundos": 2,
+     "critico": true,
+     "disponibilidadMinima": 0.999,
+     "esperado": {
+      "latencia_s": 1.0,
+      "disponibilidad": 0.9995,
+      "camino": [
+       "broker",
+       "anon",
+       "fl",
+       "graf",
+       "inf",
+       "al"
+      ]
+     },
+     "analitica": "predictiva"
+    },
+    {
+     "id": "panel",
+     "fuenteDisparo": "cli",
+     "consumidor": "bi",
+     "fuentesNecesarias": [
+      "tx",
+      "cli"
+     ],
+     "slaSegundos": 115200,
+     "critico": false,
+     "disponibilidadMinima": 0.9,
+     "esperado": {
+      "latencia_s": 86446.73,
+      "disponibilidad": 0.951,
+      "camino": [
+       "cdc",
+       "anon2",
+       "lh",
+       "sql",
+       "bi"
+      ]
+     },
+     "analitica": "descriptiva"
+    }
+   ],
+   "esperado": {
+    "coste_nodos": 1830,
+    "coste_almacenamiento": 74,
+    "coste_total": 1904,
+    "perdida": 0,
+    "utilizacion_maxima": 0.0304,
+    "nota_minima": 90
+   },
+   "declaraciones": [
+    "auditoria_sesgos",
+    "explicacion_impugnacion"
+   ],
+   "gobierno": [
+    {
+     "tipo": "supervision_humana"
+    },
+    {
+     "tipo": "declaracion",
+     "id": "auditoria_sesgos",
+     "texto": "Auditoría de sesgos"
+    },
+    {
+     "tipo": "declaracion",
+     "id": "explicacion_impugnacion",
+     "texto": "Explicación y derecho a impugnar"
+    }
+   ]
+  },
+  {
+   "id": "salud",
+   "nombre": "Salud: pacientes monitorizados",
+   "modo": "reto",
+   "presupuestoMes": 1850,
+   "fuentes": [
+    {
+     "id": "cons",
+     "registros_dia": 172800000,
+     "kb_registro": 0.1,
+     "factor_pico": 1,
+     "datos_personales": "categoria_especial",
+     "origen": "remoto",
+     "defectos": []
+    },
+    {
+     "id": "inf_",
+     "registros_dia": 5000.0,
+     "kb_registro": 20,
+     "factor_pico": 1,
+     "datos_personales": "categoria_especial",
+     "origen": "interno",
+     "defectos": []
+    }
+   ],
+   "nodos": [
+    {
+     "id": "mqtt",
+     "componente": "pasarela_mqtt",
+     "unidades": 2,
+     "ventana_s": 0,
+     "factor_salida": 1,
+     "retencion_dias": 0,
+     "compresion": 1,
+     "replicas": 1,
+     "reintentos": true
+    },
+    {
+     "id": "broker",
+     "componente": "broker",
+     "unidades": 3,
+     "ventana_s": 0,
+     "factor_salida": 1,
+     "retencion_dias": 0,
+     "compresion": 1,
+     "replicas": 1,
+     "reintentos": false
+    },
+    {
+     "id": "anon",
+     "componente": "anonimizacion_seudonimizacion",
+     "unidades": 2,
+     "ventana_s": 0,
+     "factor_salida": 1,
+     "retencion_dias": 0,
+     "compresion": 1,
+     "replicas": 1
+    },
+    {
+     "id": "cal",
+     "componente": "calidad",
+     "unidades": 2,
+     "ventana_s": 0,
+     "factor_salida": 0.98,
+     "retencion_dias": 0,
+     "compresion": 1,
+     "replicas": 1,
+     "tratamientos": [
+      "validacion_esquema"
+     ]
+    },
+    {
+     "id": "fl",
+     "componente": "flink",
+     "unidades": 2,
+     "ventana_s": 0,
+     "factor_salida": 0.01,
+     "retencion_dias": 0,
+     "compresion": 1,
+     "replicas": 1
+    },
+    {
+     "id": "al",
+     "componente": "alerta",
+     "unidades": 2,
+     "ventana_s": 0,
+     "factor_salida": 1,
+     "retencion_dias": 0,
+     "compresion": 1,
+     "replicas": 1,
+     "afecta_personas": true
+    },
+    {
+     "id": "sup",
+     "componente": "supervision_humana",
+     "unidades": 1,
+     "ventana_s": 0,
+     "factor_salida": 1,
+     "retencion_dias": 0,
+     "compresion": 1,
+     "replicas": 1,
+     "afecta_personas": false
+    },
+    {
+     "id": "cdc",
+     "componente": "conector_batch",
+     "unidades": 1,
+     "ventana_s": 86400,
+     "factor_salida": 1,
+     "retencion_dias": 0,
+     "compresion": 1,
+     "replicas": 1,
+     "reintentos": false
+    },
+    {
+     "id": "lake",
+     "componente": "objetos",
+     "unidades": 1,
+     "ventana_s": 0,
+     "factor_salida": 1,
+     "retencion_dias": 30,
+     "compresion": 1,
+     "replicas": 1,
+     "controles": [
+      "cifrado",
+      "acceso_roles",
+      "finalidad",
+      "retencion",
+      "auditoria"
+     ],
+     "copia_programada": false,
+     "uso_transaccional": false,
+     "zona": "raw"
+    },
+    {
+     "id": "anon2",
+     "componente": "anonimizacion_seudonimizacion",
+     "unidades": 1,
+     "ventana_s": 0,
+     "factor_salida": 1,
+     "retencion_dias": 0,
+     "compresion": 1,
+     "replicas": 1
+    },
+    {
+     "id": "vec",
+     "componente": "vectorizacion",
+     "unidades": 1,
+     "ventana_s": 0,
+     "factor_salida": 0.01,
+     "retencion_dias": 0,
+     "compresion": 1,
+     "replicas": 1
+    },
+    {
+     "id": "lh",
+     "componente": "lakehouse",
+     "unidades": 1,
+     "ventana_s": 0,
+     "factor_salida": 1,
+     "retencion_dias": 365,
+     "compresion": 4,
+     "replicas": 1,
+     "controles": [
+      "cifrado",
+      "acceso_roles",
+      "finalidad",
+      "retencion",
+      "auditoria"
+     ],
+     "copia_programada": false,
+     "uso_transaccional": false
+    },
+    {
+     "id": "sql",
+     "componente": "sql_elt",
+     "unidades": 1,
+     "ventana_s": 0,
+     "factor_salida": 0.1,
+     "retencion_dias": 0,
+     "compresion": 1,
+     "replicas": 1
+    },
+    {
+     "id": "bi",
+     "componente": "panel_bi",
+     "unidades": 1,
+     "ventana_s": 0,
+     "factor_salida": 1,
+     "retencion_dias": 0,
+     "compresion": 1,
+     "replicas": 1,
+     "afecta_personas": false
+    }
+   ],
+   "aristas": [
+    {
+     "de": "cons",
+     "a": "mqtt",
+     "tipo": "flujo"
+    },
+    {
+     "de": "mqtt",
+     "a": "broker",
+     "tipo": "flujo"
+    },
+    {
+     "de": "broker",
+     "a": "anon",
+     "tipo": "flujo"
+    },
+    {
+     "de": "anon",
+     "a": "cal",
+     "tipo": "flujo"
+    },
+    {
+     "de": "cal",
+     "a": "fl",
+     "tipo": "flujo"
+    },
+    {
+     "de": "fl",
+     "a": "al",
+     "tipo": "flujo"
+    },
+    {
+     "de": "cal",
+     "a": "lh",
+     "tipo": "flujo"
+    },
+    {
+     "de": "inf_",
+     "a": "cdc",
+     "tipo": "flujo"
+    },
+    {
+     "de": "cdc",
+     "a": "lake",
+     "tipo": "flujo"
+    },
+    {
+     "de": "lake",
+     "a": "anon2",
+     "tipo": "flujo"
+    },
+    {
+     "de": "anon2",
+     "a": "vec",
+     "tipo": "flujo"
+    },
+    {
+     "de": "vec",
+     "a": "lh",
+     "tipo": "flujo"
+    },
+    {
+     "de": "lh",
+     "a": "sql",
+     "tipo": "flujo"
+    },
+    {
+     "de": "sql",
+     "a": "bi",
+     "tipo": "flujo"
+    },
+    {
+     "de": "sup",
+     "a": "al",
+     "tipo": "contexto"
+    }
+   ],
+   "objetivos": [
+    {
+     "id": "alarma",
+     "fuenteDisparo": "cons",
+     "consumidor": "al",
+     "fuentesNecesarias": [
+      "cons"
+     ],
+     "slaSegundos": 5,
+     "critico": true,
+     "disponibilidadMinima": 0.999,
+     "esperado": {
+      "latencia_s": 1.05,
+      "disponibilidad": 0.9995,
+      "camino": [
+       "mqtt",
+       "broker",
+       "anon",
+       "cal",
+       "fl",
+       "al"
+      ]
+     },
+     "analitica": "descriptiva"
+    },
+    {
+     "id": "estudio",
+     "fuenteDisparo": "inf_",
+     "consumidor": "bi",
+     "fuentesNecesarias": [
+      "cons",
+      "inf_"
+     ],
+     "slaSegundos": 115200,
+     "critico": false,
+     "disponibilidadMinima": 0.9,
+     "esperado": {
+      "latencia_s": 86622.59,
+      "disponibilidad": 0.9321,
+      "camino": [
+       "cdc",
+       "lake",
+       "anon2",
+       "vec",
+       "lh",
+       "sql",
+       "bi"
+      ]
+     },
+     "analitica": "descriptiva"
+    }
+   ],
+   "esperado": {
+    "coste_nodos": 1530,
+    "coste_almacenamiento": 37,
+    "coste_total": 1567,
+    "perdida": 0,
+    "utilizacion_maxima": 0.0525,
+    "nota_minima": 90
+   },
+   "declaraciones": [
+    "evaluacion_impacto",
+    "finalidad_incompatible"
+   ],
+   "gobierno": [
+    {
+     "tipo": "controles",
+     "ambito": "almacenes_con_datos_personales",
+     "controles": [
+      "cifrado",
+      "acceso_roles",
+      "auditoria"
+     ]
+    },
+    {
+     "tipo": "declaracion",
+     "id": "evaluacion_impacto",
+     "texto": "Evaluación de impacto"
+    },
+    {
+     "tipo": "declaracion",
+     "id": "finalidad_incompatible",
+     "texto": "Rechazo de la finalidad incompatible"
+    }
+   ]
+  },
+  {
+   "id": "A",
+   "nombre": "Auditoría A. Comercio electrónico",
+   "modo": "auditoria",
+   "presupuestoMes": 1100,
+   "fuentes": [
+    {
+     "id": "web",
+     "registros_dia": 1500000.0,
+     "kb_registro": 1,
+     "factor_pico": 4,
+     "datos_personales": "no",
+     "origen": "interno",
+     "defectos": [
+      "duplicados"
+     ]
+    }
+   ],
+   "nodos": [
+    {
+     "id": "broker",
+     "componente": "broker",
+     "unidades": 3,
+     "ventana_s": 0,
+     "factor_salida": 1,
+     "retencion_dias": 0,
+     "compresion": 1,
+     "replicas": 1,
+     "reintentos": false
+    },
+    {
+     "id": "cal",
+     "componente": "calidad",
+     "unidades": 2,
+     "ventana_s": 0,
+     "factor_salida": 0.98,
+     "retencion_dias": 0,
+     "compresion": 1,
+     "replicas": 1,
+     "tratamientos": [
+      "validacion_esquema",
+      "deduplicacion"
+     ]
+    },
+    {
+     "id": "ss",
+     "componente": "spark_microbatch",
+     "unidades": 2,
+     "ventana_s": 10,
+     "factor_salida": 0.1,
+     "retencion_dias": 0,
+     "compresion": 1,
+     "replicas": 1
+    },
+    {
+     "id": "al",
+     "componente": "alerta",
+     "unidades": 2,
+     "ventana_s": 0,
+     "factor_salida": 1,
+     "retencion_dias": 0,
+     "compresion": 1,
+     "replicas": 1,
+     "afecta_personas": false
+    },
+    {
+     "id": "lh",
+     "componente": "lakehouse",
+     "unidades": 2,
+     "ventana_s": 0,
+     "factor_salida": 1,
+     "retencion_dias": 548,
+     "compresion": 4,
+     "replicas": 1,
+     "controles": [
+      "retencion"
+     ],
+     "copia_programada": true,
+     "uso_transaccional": false
+    },
+    {
+     "id": "bi",
+     "componente": "panel_bi",
+     "unidades": 2,
+     "ventana_s": 0,
+     "factor_salida": 1,
+     "retencion_dias": 0,
+     "compresion": 1,
+     "replicas": 1,
+     "afecta_personas": false
+    },
+    {
+     "id": "lake",
+     "componente": "objetos",
+     "unidades": 1,
+     "ventana_s": 0,
+     "factor_salida": 1,
+     "retencion_dias": 548,
+     "compresion": 1,
+     "replicas": 1,
+     "controles": [
+      "retencion"
+     ],
+     "copia_programada": true,
+     "uso_transaccional": false
+    },
+    {
+     "id": "sql",
+     "componente": "sql_elt",
+     "unidades": 1,
+     "ventana_s": 0,
+     "factor_salida": 0.1,
+     "retencion_dias": 0,
+     "compresion": 1,
+     "replicas": 1
+    },
+    {
+     "id": "rep",
+     "componente": "informe",
+     "unidades": 1,
+     "ventana_s": 0,
+     "factor_salida": 1,
+     "retencion_dias": 0,
+     "compresion": 1,
+     "replicas": 1,
+     "afecta_personas": false
+    }
+   ],
+   "aristas": [
+    {
+     "de": "web",
+     "a": "broker",
+     "tipo": "flujo"
+    },
+    {
+     "de": "broker",
+     "a": "cal",
+     "tipo": "flujo"
+    },
+    {
+     "de": "cal",
+     "a": "ss",
+     "tipo": "flujo"
+    },
+    {
+     "de": "ss",
+     "a": "al",
+     "tipo": "flujo"
+    },
+    {
+     "de": "ss",
+     "a": "lh",
+     "tipo": "flujo"
+    },
+    {
+     "de": "lh",
+     "a": "bi",
+     "tipo": "flujo"
+    },
+    {
+     "de": "cal",
+     "a": "lake",
+     "tipo": "flujo"
+    },
+    {
+     "de": "lake",
+     "a": "sql",
+     "tipo": "flujo"
+    },
+    {
+     "de": "sql",
+     "a": "rep",
+     "tipo": "flujo"
+    }
+   ],
+   "objetivos": [
+    {
+     "id": "panel",
+     "fuenteDisparo": "web",
+     "consumidor": "bi",
+     "fuentesNecesarias": [
+      "web"
+     ],
+     "slaSegundos": 300,
+     "critico": true,
+     "disponibilidadMinima": 0.999,
+     "esperado": {
+      "latencia_s": 12.65,
+      "disponibilidad": 0.9996,
+      "camino": [
+       "broker",
+       "cal",
+       "ss",
+       "lh",
+       "bi"
+      ]
+     },
+     "analitica": "descriptiva"
+    },
+    {
+     "id": "alerta",
+     "fuenteDisparo": "web",
+     "consumidor": "al",
+     "fuentesNecesarias": [
+      "web"
+     ],
+     "slaSegundos": 60,
+     "critico": true,
+     "disponibilidadMinima": 0.999,
+     "esperado": {
+      "latencia_s": 11.15,
+      "disponibilidad": 0.9997,
+      "camino": [
+       "broker",
+       "cal",
+       "ss",
+       "al"
+      ]
+     },
+     "analitica": "descriptiva"
+    },
+    {
+     "id": "mensual",
+     "fuenteDisparo": "web",
+     "consumidor": "rep",
+     "fuentesNecesarias": [
+      "web"
+     ],
+     "slaSegundos": 115200,
+     "critico": false,
+     "disponibilidadMinima": 0.9,
+     "esperado": {
+      "latencia_s": 53.83,
+      "disponibilidad": 0.9702,
+      "camino": [
+       "broker",
+       "cal",
+       "lake",
+       "sql",
+       "rep"
+      ]
+     },
+     "analitica": "descriptiva"
+    }
+   ],
+   "esperado": {
+    "coste_nodos": 920,
+    "coste_almacenamiento": 18,
+    "coste_total": 938,
+    "perdida": 0,
+    "utilizacion_maxima": 0.0011,
+    "nota_minima": 90
+   },
+   "declaraciones": [
+    "id_sin_usuario"
+   ],
+   "gobierno": [
+    {
+     "tipo": "declaracion",
+     "id": "id_sin_usuario",
+     "texto": "Identificador de evento sin datos del usuario"
+    },
+    {
+     "tipo": "retencion_maxima",
+     "dias": 548
+    },
+    {
+     "tipo": "copia_programada"
+    }
+   ]
+  },
+  {
+   "id": "B",
+   "nombre": "Auditoría B. Ciudad inteligente",
+   "modo": "auditoria",
+   "presupuestoMes": 1600,
+   "fuentes": [
+    {
+     "id": "sens",
+     "registros_dia": 69120000,
+     "kb_registro": 0.2,
+     "factor_pico": 1,
+     "datos_personales": "no",
+     "origen": "remoto",
+     "defectos": [
+      "marcas_inconsistentes"
+     ]
+    }
+   ],
+   "nodos": [
+    {
+     "id": "mqtt",
+     "componente": "pasarela_mqtt",
+     "unidades": 2,
+     "ventana_s": 0,
+     "factor_salida": 1,
+     "retencion_dias": 0,
+     "compresion": 1,
+     "replicas": 1,
+     "reintentos": true
+    },
+    {
+     "id": "broker",
+     "componente": "broker",
+     "unidades": 3,
+     "ventana_s": 0,
+     "factor_salida": 1,
+     "retencion_dias": 0,
+     "compresion": 1,
+     "replicas": 1,
+     "reintentos": false
+    },
+    {
+     "id": "cal",
+     "componente": "calidad",
+     "unidades": 2,
+     "ventana_s": 0,
+     "factor_salida": 0.98,
+     "retencion_dias": 0,
+     "compresion": 1,
+     "replicas": 1,
+     "tratamientos": [
+      "validacion_esquema",
+      "normalizacion"
+     ]
+    },
+    {
+     "id": "fl",
+     "componente": "flink",
+     "unidades": 2,
+     "ventana_s": 0,
+     "factor_salida": 0.01,
+     "retencion_dias": 0,
+     "compresion": 1,
+     "replicas": 1
+    },
+    {
+     "id": "al",
+     "componente": "alerta",
+     "unidades": 2,
+     "ventana_s": 0,
+     "factor_salida": 1,
+     "retencion_dias": 0,
+     "compresion": 1,
+     "replicas": 1,
+     "afecta_personas": false
+    },
+    {
+     "id": "wide",
+     "componente": "columnas_anchas",
+     "unidades": 3,
+     "ventana_s": 0,
+     "factor_salida": 1,
+     "retencion_dias": 90,
+     "compresion": 2,
+     "replicas": 3,
+     "controles": [
+      "retencion"
+     ],
+     "copia_programada": false,
+     "uso_transaccional": false
+    },
+    {
+     "id": "bi",
+     "componente": "panel_bi",
+     "unidades": 1,
+     "ventana_s": 0,
+     "factor_salida": 1,
+     "retencion_dias": 0,
+     "compresion": 1,
+     "replicas": 1,
+     "afecta_personas": false
+    },
+    {
+     "id": "lake",
+     "componente": "objetos",
+     "unidades": 1,
+     "ventana_s": 0,
+     "factor_salida": 1,
+     "retencion_dias": 730,
+     "compresion": 4,
+     "replicas": 1,
+     "controles": [
+      "retencion"
+     ],
+     "copia_programada": false,
+     "uso_transaccional": false
+    },
+    {
+     "id": "sql",
+     "componente": "sql_elt",
+     "unidades": 1,
+     "ventana_s": 0,
+     "factor_salida": 0.1,
+     "retencion_dias": 0,
+     "compresion": 1,
+     "replicas": 1
+    },
+    {
+     "id": "rep",
+     "componente": "informe",
+     "unidades": 1,
+     "ventana_s": 0,
+     "factor_salida": 1,
+     "retencion_dias": 0,
+     "compresion": 1,
+     "replicas": 1,
+     "afecta_personas": false
+    }
+   ],
+   "aristas": [
+    {
+     "de": "sens",
+     "a": "mqtt",
+     "tipo": "flujo"
+    },
+    {
+     "de": "mqtt",
+     "a": "broker",
+     "tipo": "flujo"
+    },
+    {
+     "de": "broker",
+     "a": "cal",
+     "tipo": "flujo"
+    },
+    {
+     "de": "cal",
+     "a": "fl",
+     "tipo": "flujo"
+    },
+    {
+     "de": "fl",
+     "a": "al",
+     "tipo": "flujo"
+    },
+    {
+     "de": "cal",
+     "a": "wide",
+     "tipo": "flujo"
+    },
+    {
+     "de": "wide",
+     "a": "bi",
+     "tipo": "flujo"
+    },
+    {
+     "de": "cal",
+     "a": "lake",
+     "tipo": "flujo"
+    },
+    {
+     "de": "lake",
+     "a": "sql",
+     "tipo": "flujo"
+    },
+    {
+     "de": "sql",
+     "a": "rep",
+     "tipo": "flujo"
+    }
+   ],
+   "objetivos": [
+    {
+     "id": "alerta",
+     "fuenteDisparo": "sens",
+     "consumidor": "al",
+     "fuentesNecesarias": [
+      "sens"
+     ],
+     "slaSegundos": 30,
+     "critico": true,
+     "disponibilidadMinima": 0.999,
+     "esperado": {
+      "latencia_s": 0.95,
+      "disponibilidad": 0.9996,
+      "camino": [
+       "mqtt",
+       "broker",
+       "cal",
+       "fl",
+       "al"
+      ]
+     },
+     "analitica": "descriptiva"
+    },
+    {
+     "id": "tend",
+     "fuenteDisparo": "sens",
+     "consumidor": "rep",
+     "fuentesNecesarias": [
+      "sens"
+     ],
+     "slaSegundos": 115200,
+     "critico": false,
+     "disponibilidadMinima": 0.9,
+     "esperado": {
+      "latencia_s": 204.89,
+      "disponibilidad": 0.9701,
+      "camino": [
+       "mqtt",
+       "broker",
+       "cal",
+       "lake",
+       "sql",
+       "rep"
+      ]
+     },
+     "analitica": "descriptiva"
+    }
+   ],
+   "esperado": {
+    "coste_nodos": 1190,
+    "coste_almacenamiento": 164,
+    "coste_total": 1354,
+    "perdida": 0,
+    "utilizacion_maxima": 0.0784,
+    "nota_minima": 90
+   },
+   "declaraciones": [
+    "catalogo_sensores"
+   ],
+   "gobierno": [
+    {
+     "tipo": "tratamiento",
+     "tratamiento": "normalizacion"
+    },
+    {
+     "tipo": "declaracion",
+     "id": "catalogo_sensores",
+     "texto": "Catálogo de sensores"
+    },
+    {
+     "tipo": "retencion_maxima",
+     "dias": 730
+    }
+   ]
+  },
+  {
+   "id": "C",
+   "nombre": "Auditoría C. Plataforma audiovisual",
+   "modo": "auditoria",
+   "presupuestoMes": 1250,
+   "fuentes": [
+    {
+     "id": "logs",
+     "registros_dia": 400000000.0,
+     "kb_registro": 1,
+     "factor_pico": 1,
+     "datos_personales": "si",
+     "origen": "interno",
+     "defectos": [],
+     "seudonimizada_en_origen": true
+    }
+   ],
+   "nodos": [
+    {
+     "id": "broker",
+     "componente": "broker",
+     "unidades": 3,
+     "ventana_s": 0,
+     "factor_salida": 1,
+     "retencion_dias": 0,
+     "compresion": 1,
+     "replicas": 1,
+     "reintentos": false
+    },
+    {
+     "id": "cal",
+     "componente": "calidad",
+     "unidades": 2,
+     "ventana_s": 0,
+     "factor_salida": 0.98,
+     "retencion_dias": 0,
+     "compresion": 1,
+     "replicas": 1,
+     "tratamientos": [
+      "validacion_esquema"
+     ]
+    },
+    {
+     "id": "ss",
+     "componente": "spark_microbatch",
+     "unidades": 2,
+     "ventana_s": 60,
+     "factor_salida": 0.1,
+     "retencion_dias": 0,
+     "compresion": 1,
+     "replicas": 1
+    },
+    {
+     "id": "lh",
+     "componente": "lakehouse",
+     "unidades": 2,
+     "ventana_s": 0,
+     "factor_salida": 1,
+     "retencion_dias": 30,
+     "compresion": 4,
+     "replicas": 1,
+     "controles": [
+      "cifrado",
+      "acceso_roles",
+      "finalidad",
+      "retencion"
+     ],
+     "copia_programada": false,
+     "uso_transaccional": false
+    },
+    {
+     "id": "bi",
+     "componente": "panel_bi",
+     "unidades": 2,
+     "ventana_s": 0,
+     "factor_salida": 1,
+     "retencion_dias": 0,
+     "compresion": 1,
+     "replicas": 1,
+     "afecta_personas": false
+    },
+    {
+     "id": "lake",
+     "componente": "objetos",
+     "unidades": 1,
+     "ventana_s": 0,
+     "factor_salida": 1,
+     "retencion_dias": 30,
+     "compresion": 4,
+     "replicas": 1,
+     "controles": [
+      "cifrado",
+      "acceso_roles",
+      "finalidad",
+      "retencion"
+     ],
+     "copia_programada": false,
+     "uso_transaccional": false
+    },
+    {
+     "id": "sql",
+     "componente": "sql_elt",
+     "unidades": 1,
+     "ventana_s": 0,
+     "factor_salida": 0.1,
+     "retencion_dias": 0,
+     "compresion": 1,
+     "replicas": 1
+    },
+    {
+     "id": "rep",
+     "componente": "informe",
+     "unidades": 1,
+     "ventana_s": 0,
+     "factor_salida": 1,
+     "retencion_dias": 0,
+     "compresion": 1,
+     "replicas": 1,
+     "afecta_personas": false
+    }
+   ],
+   "aristas": [
+    {
+     "de": "logs",
+     "a": "broker",
+     "tipo": "flujo"
+    },
+    {
+     "de": "broker",
+     "a": "cal",
+     "tipo": "flujo"
+    },
+    {
+     "de": "cal",
+     "a": "ss",
+     "tipo": "flujo"
+    },
+    {
+     "de": "ss",
+     "a": "lh",
+     "tipo": "flujo"
+    },
+    {
+     "de": "lh",
+     "a": "bi",
+     "tipo": "flujo"
+    },
+    {
+     "de": "cal",
+     "a": "lake",
+     "tipo": "flujo"
+    },
+    {
+     "de": "lake",
+     "a": "sql",
+     "tipo": "flujo"
+    },
+    {
+     "de": "sql",
+     "a": "rep",
+     "tipo": "flujo"
+    }
+   ],
+   "objetivos": [
+    {
+     "id": "diag",
+     "fuenteDisparo": "logs",
+     "consumidor": "bi",
+     "fuentesNecesarias": [
+      "logs"
+     ],
+     "slaSegundos": 600,
+     "critico": true,
+     "disponibilidadMinima": 0.999,
+     "esperado": {
+      "latencia_s": 62.65,
+      "disponibilidad": 0.9996,
+      "camino": [
+       "broker",
+       "cal",
+       "ss",
+       "lh",
+       "bi"
+      ]
+     },
+     "analitica": "diagnostica"
+    },
+    {
+     "id": "tend",
+     "fuenteDisparo": "logs",
+     "consumidor": "rep",
+     "fuentesNecesarias": [
+      "logs"
+     ],
+     "slaSegundos": 115200,
+     "critico": false,
+     "disponibilidadMinima": 0.9,
+     "esperado": {
+      "latencia_s": 4935.45,
+      "disponibilidad": 0.9702,
+      "camino": [
+       "broker",
+       "cal",
+       "lake",
+       "sql",
+       "rep"
+      ]
+     },
+     "analitica": "descriptiva"
+    }
+   ],
+   "esperado": {
+    "coste_nodos": 885,
+    "coste_almacenamiento": 203,
+    "coste_total": 1088,
+    "perdida": 0,
+    "utilizacion_maxima": 0.0756,
+    "nota_minima": 90
+   },
+   "cicloDeVida": {
+    "nodo": "lake",
+    "a": "objetos_frio",
+    "tras_dias": 30,
+    "retencion_dias": 335,
+    "nota": "Suma 5 € de componente y 131 € de almacenamiento, con los 392 GB diarios que se guardan tras la limpieza. No es una arista."
+   },
+   "declaraciones": [
+    "seudonimo_origen",
+    "borrado_automatico"
+   ],
+   "gobierno": [
+    {
+     "tipo": "declaracion",
+     "id": "seudonimo_origen",
+     "texto": "Dispositivo seudonimizado en origen"
+    },
+    {
+     "tipo": "retencion_maxima",
+     "dias": 365
+    },
+    {
+     "tipo": "declaracion",
+     "id": "borrado_automatico",
+     "texto": "Borrado automático"
+    }
+   ]
+  }
+ ],
+ "disenos_malos": [
+  {
+   "id": "A_heredado",
+   "supuesto": "A",
+   "resultado": "suspende",
+   "riesgos_esperados": [
+    "A01",
+    "A02",
+    "A04",
+    "A10"
+   ],
+   "nodos": [
+    {
+     "id": "srv",
+     "componente": "servidor_archivos",
+     "unidades": 1,
+     "ventana_s": 0,
+     "factor_salida": 1,
+     "retencion_dias": 548,
+     "compresion": 1,
+     "replicas": 1,
+     "controles": [
+      "retencion"
+     ],
+     "copia_programada": false,
+     "uso_transaccional": false
+    },
+    {
+     "id": "mr",
+     "componente": "mapreduce",
+     "unidades": 1,
+     "ventana_s": 86400,
+     "factor_salida": 1,
+     "retencion_dias": 0,
+     "compresion": 1,
+     "replicas": 1
+    },
+    {
+     "id": "bi",
+     "componente": "panel_bi",
+     "unidades": 1,
+     "ventana_s": 0,
+     "factor_salida": 1,
+     "retencion_dias": 0,
+     "compresion": 1,
+     "replicas": 1,
+     "afecta_personas": false
+    },
+    {
+     "id": "al",
+     "componente": "alerta",
+     "unidades": 1,
+     "ventana_s": 0,
+     "factor_salida": 1,
+     "retencion_dias": 0,
+     "compresion": 1,
+     "replicas": 1,
+     "afecta_personas": false
+    },
+    {
+     "id": "rep",
+     "componente": "informe",
+     "unidades": 1,
+     "ventana_s": 0,
+     "factor_salida": 1,
+     "retencion_dias": 0,
+     "compresion": 1,
+     "replicas": 1,
+     "afecta_personas": false
+    }
+   ],
+   "aristas": [
+    {
+     "de": "web",
+     "a": "srv",
+     "tipo": "flujo"
+    },
+    {
+     "de": "srv",
+     "a": "mr",
+     "tipo": "flujo"
+    },
+    {
+     "de": "mr",
+     "a": "bi",
+     "tipo": "flujo"
+    },
+    {
+     "de": "mr",
+     "a": "al",
+     "tipo": "flujo"
+    },
+    {
+     "de": "mr",
+     "a": "rep",
+     "tipo": "flujo"
+    }
+   ],
+   "declaraciones": []
+  },
+  {
+   "id": "B_heredado",
+   "supuesto": "B",
+   "resultado": "suspende",
+   "riesgos_esperados": [
+    "A01",
+    "A02",
+    "A03",
+    "A08",
+    "A09"
+   ],
+   "fuentes_cambiadas": {
+    "sens": {
+     "duracion_pico_s": 300
+    }
+   },
+   "nodos": [
+    {
+     "id": "srv",
+     "componente": "servidor_archivos",
+     "unidades": 1,
+     "ventana_s": 0,
+     "factor_salida": 1,
+     "retencion_dias": 730,
+     "compresion": 1,
+     "replicas": 1,
+     "controles": [
+      "retencion"
+     ],
+     "copia_programada": false,
+     "uso_transaccional": false
+    },
+    {
+     "id": "mr",
+     "componente": "mapreduce",
+     "unidades": 1,
+     "ventana_s": 86400,
+     "factor_salida": 1,
+     "retencion_dias": 0,
+     "compresion": 1,
+     "replicas": 1
+    },
+    {
+     "id": "al",
+     "componente": "alerta",
+     "unidades": 1,
+     "ventana_s": 0,
+     "factor_salida": 1,
+     "retencion_dias": 0,
+     "compresion": 1,
+     "replicas": 1,
+     "afecta_personas": false
+    },
+    {
+     "id": "rep",
+     "componente": "informe",
+     "unidades": 1,
+     "ventana_s": 0,
+     "factor_salida": 1,
+     "retencion_dias": 0,
+     "compresion": 1,
+     "replicas": 1,
+     "afecta_personas": false
+    }
+   ],
+   "aristas": [
+    {
+     "de": "sens",
+     "a": "srv",
+     "tipo": "flujo"
+    },
+    {
+     "de": "srv",
+     "a": "mr",
+     "tipo": "flujo"
+    },
+    {
+     "de": "mr",
+     "a": "al",
+     "tipo": "flujo"
+    },
+    {
+     "de": "mr",
+     "a": "rep",
+     "tipo": "flujo"
+    }
+   ],
+   "declaraciones": []
+  },
+  {
+   "id": "C_heredado",
+   "supuesto": "C",
+   "resultado": "suspende",
+   "riesgos_esperados": [
+    "A01",
+    "A02",
+    "A05",
+    "A06",
+    "A07"
+   ],
+   "nodos": [
+    {
+     "id": "db",
+     "componente": "relacional",
+     "unidades": 1,
+     "ventana_s": 0,
+     "factor_salida": 1,
+     "retencion_dias": 365,
+     "compresion": 1,
+     "replicas": 1,
+     "controles": [
+      "cifrado",
+      "acceso_roles",
+      "finalidad"
+     ],
+     "uso_transaccional": true,
+     "copia_programada": false
+    },
+    {
+     "id": "exp",
+     "componente": "sql_elt",
+     "unidades": 1,
+     "ventana_s": 604800,
+     "factor_salida": 0.1,
+     "retencion_dias": 0,
+     "compresion": 1,
+     "replicas": 1
+    },
+    {
+     "id": "bi",
+     "componente": "panel_bi",
+     "unidades": 1,
+     "ventana_s": 0,
+     "factor_salida": 1,
+     "retencion_dias": 0,
+     "compresion": 1,
+     "replicas": 1,
+     "afecta_personas": false
+    },
+    {
+     "id": "rep",
+     "componente": "informe",
+     "unidades": 1,
+     "ventana_s": 0,
+     "factor_salida": 1,
+     "retencion_dias": 0,
+     "compresion": 1,
+     "replicas": 1,
+     "afecta_personas": false
+    }
+   ],
+   "aristas": [
+    {
+     "de": "logs",
+     "a": "db",
+     "tipo": "flujo"
+    },
+    {
+     "de": "db",
+     "a": "exp",
+     "tipo": "flujo"
+    },
+    {
+     "de": "exp",
+     "a": "bi",
+     "tipo": "flujo"
+    },
+    {
+     "de": "exp",
+     "a": "rep",
+     "tipo": "flujo"
+    }
+   ],
+   "declaraciones": []
+  },
+  {
+   "id": "perecederos_streaming",
+   "supuesto": "perecederos",
+   "resultado": "aprueba_sin_tercera_estrella",
+   "nodos": [
+    {
+     "id": "cdc",
+     "componente": "conector_batch",
+     "unidades": 2,
+     "ventana_s": 86400,
+     "factor_salida": 1,
+     "retencion_dias": 0,
+     "compresion": 1,
+     "replicas": 1,
+     "reintentos": false
+    },
+    {
+     "id": "api",
+     "componente": "api_directa",
+     "unidades": 1,
+     "ventana_s": 0,
+     "factor_salida": 1,
+     "retencion_dias": 0,
+     "compresion": 1,
+     "replicas": 1,
+     "reintentos": true
+    },
+    {
+     "id": "cal",
+     "componente": "calidad",
+     "unidades": 2,
+     "ventana_s": 0,
+     "factor_salida": 0.98,
+     "retencion_dias": 0,
+     "compresion": 1,
+     "replicas": 1,
+     "tratamientos": [
+      "validacion_esquema"
+     ]
+    },
+    {
+     "id": "dwh",
+     "componente": "data_warehouse",
+     "unidades": 2,
+     "ventana_s": 0,
+     "factor_salida": 1,
+     "retencion_dias": 730,
+     "compresion": 4,
+     "replicas": 1,
+     "controles": [
+      "retencion"
+     ],
+     "copia_programada": false,
+     "uso_transaccional": false
+    },
+    {
+     "id": "bi",
+     "componente": "panel_bi",
+     "unidades": 2,
+     "ventana_s": 0,
+     "factor_salida": 1,
+     "retencion_dias": 0,
+     "compresion": 1,
+     "replicas": 1,
+     "afecta_personas": false
+    },
+    {
+     "id": "train",
+     "componente": "entrenamiento_ml",
+     "unidades": 1,
+     "ventana_s": 0,
+     "factor_salida": 0.001,
+     "retencion_dias": 0,
+     "compresion": 1,
+     "replicas": 1
+    },
+    {
+     "id": "inf",
+     "componente": "inferencia_ml",
+     "unidades": 1,
+     "ventana_s": 0,
+     "factor_salida": 1,
+     "retencion_dias": 0,
+     "compresion": 1,
+     "replicas": 1
+    },
+    {
+     "id": "rep",
+     "componente": "informe",
+     "unidades": 1,
+     "ventana_s": 0,
+     "factor_salida": 1,
+     "retencion_dias": 0,
+     "compresion": 1,
+     "replicas": 1,
+     "afecta_personas": false
+    },
+    {
+     "id": "broker",
+     "componente": "broker",
+     "unidades": 3,
+     "ventana_s": 0,
+     "factor_salida": 1,
+     "retencion_dias": 0,
+     "compresion": 1,
+     "replicas": 1,
+     "reintentos": false
+    },
+    {
+     "id": "ss",
+     "componente": "spark_microbatch",
+     "unidades": 2,
+     "ventana_s": 60,
+     "factor_salida": 0.1,
+     "retencion_dias": 0,
+     "compresion": 1,
+     "replicas": 1
+    }
+   ],
+   "aristas": [
+    {
+     "de": "inv",
+     "a": "cdc",
+     "tipo": "flujo"
+    },
+    {
+     "de": "cdc",
+     "a": "cal",
+     "tipo": "flujo"
+    },
+    {
+     "de": "meteo",
+     "a": "api",
+     "tipo": "flujo"
+    },
+    {
+     "de": "api",
+     "a": "cal",
+     "tipo": "flujo"
+    },
+    {
+     "de": "dwh",
+     "a": "bi",
+     "tipo": "flujo"
+    },
+    {
+     "de": "dwh",
+     "a": "inf",
+     "tipo": "flujo"
+    },
+    {
+     "de": "inf",
+     "a": "rep",
+     "tipo": "flujo"
+    },
+    {
+     "de": "dwh",
+     "a": "train",
+     "tipo": "flujo"
+    },
+    {
+     "de": "train",
+     "a": "inf",
+     "tipo": "contexto"
+    },
+    {
+     "de": "ventas",
+     "a": "broker",
+     "tipo": "flujo"
+    },
+    {
+     "de": "broker",
+     "a": "cal",
+     "tipo": "flujo"
+    },
+    {
+     "de": "cal",
+     "a": "ss",
+     "tipo": "flujo"
+    },
+    {
+     "de": "ss",
+     "a": "dwh",
+     "tipo": "flujo"
+    }
+   ],
+   "declaraciones": [
+    "diccionario",
+    "kpi_desperdicio"
+   ]
+  },
+  {
+   "id": "musica_datos_expuestos",
+   "supuesto": "musica",
+   "resultado": "suspende",
+   "requisito_incumplido": 2,
+   "nodos": [
+    {
+     "id": "broker",
+     "componente": "broker",
+     "unidades": 3,
+     "ventana_s": 0,
+     "factor_salida": 1,
+     "retencion_dias": 0,
+     "compresion": 1,
+     "replicas": 1,
+     "reintentos": false
+    },
+    {
+     "id": "ss",
+     "componente": "spark_microbatch",
+     "unidades": 2,
+     "ventana_s": 2,
+     "factor_salida": 1,
+     "retencion_dias": 0,
+     "compresion": 1,
+     "replicas": 1
+    },
+    {
+     "id": "kv",
+     "componente": "clave_valor",
+     "unidades": 3,
+     "ventana_s": 0,
+     "factor_salida": 1,
+     "retencion_dias": 0,
+     "compresion": 1,
+     "replicas": 1,
+     "controles": [
+      "cifrado",
+      "acceso_roles",
+      "finalidad",
+      "retencion"
+     ],
+     "copia_programada": false,
+     "uso_transaccional": false
+    },
+    {
+     "id": "inf",
+     "componente": "inferencia_ml",
+     "unidades": 2,
+     "ventana_s": 0,
+     "factor_salida": 1,
+     "retencion_dias": 0,
+     "compresion": 1,
+     "replicas": 1
+    },
+    {
+     "id": "rec",
+     "componente": "api_recomendacion",
+     "unidades": 2,
+     "ventana_s": 0,
+     "factor_salida": 1,
+     "retencion_dias": 0,
+     "compresion": 1,
+     "replicas": 1,
+     "afecta_personas": false
+    },
+    {
+     "id": "cdc",
+     "componente": "conector_batch",
+     "unidades": 1,
+     "ventana_s": 86400,
+     "factor_salida": 1,
+     "retencion_dias": 0,
+     "compresion": 1,
+     "replicas": 1,
+     "reintentos": false
+    },
+    {
+     "id": "lake",
+     "componente": "objetos",
+     "unidades": 1,
+     "ventana_s": 0,
+     "factor_salida": 1,
+     "retencion_dias": 365,
+     "compresion": 1,
+     "replicas": 1,
+     "controles": [
+      "retencion"
+     ],
+     "copia_programada": false,
+     "uso_transaccional": false
+    },
+    {
+     "id": "vec",
+     "componente": "vectorizacion",
+     "unidades": 1,
+     "ventana_s": 0,
+     "factor_salida": 0.01,
+     "retencion_dias": 0,
+     "compresion": 1,
+     "replicas": 1
+    },
+    {
+     "id": "cdc2",
+     "componente": "conector_batch",
+     "unidades": 1,
+     "ventana_s": 86400,
+     "factor_salida": 1,
+     "retencion_dias": 0,
+     "compresion": 1,
+     "replicas": 1,
+     "reintentos": false
+    },
+    {
+     "id": "lh",
+     "componente": "lakehouse",
+     "unidades": 1,
+     "ventana_s": 0,
+     "factor_salida": 1,
+     "retencion_dias": 365,
+     "compresion": 4,
+     "replicas": 1,
+     "controles": [
+      "acceso_roles",
+      "finalidad",
+      "retencion"
+     ],
+     "copia_programada": false,
+     "uso_transaccional": false
+    },
+    {
+     "id": "sql",
+     "componente": "sql_elt",
+     "unidades": 1,
+     "ventana_s": 0,
+     "factor_salida": 0.1,
+     "retencion_dias": 0,
+     "compresion": 1,
+     "replicas": 1
+    },
+    {
+     "id": "bi",
+     "componente": "panel_bi",
+     "unidades": 1,
+     "ventana_s": 0,
+     "factor_salida": 1,
+     "retencion_dias": 0,
+     "compresion": 1,
+     "replicas": 1,
+     "afecta_personas": false
+    }
+   ],
+   "aristas": [
+    {
+     "de": "rep_",
+     "a": "broker",
+     "tipo": "flujo"
+    },
+    {
+     "de": "broker",
+     "a": "ss",
+     "tipo": "flujo"
+    },
+    {
+     "de": "broker",
+     "a": "lh",
+     "tipo": "flujo"
+    },
+    {
+     "de": "ss",
+     "a": "kv",
+     "tipo": "flujo"
+    },
+    {
+     "de": "kv",
+     "a": "inf",
+     "tipo": "flujo"
+    },
+    {
+     "de": "inf",
+     "a": "rec",
+     "tipo": "flujo"
+    },
+    {
+     "de": "audio",
+     "a": "cdc",
+     "tipo": "flujo"
+    },
+    {
+     "de": "cdc",
+     "a": "lake",
+     "tipo": "flujo"
+    },
+    {
+     "de": "lake",
+     "a": "vec",
+     "tipo": "flujo"
+    },
+    {
+     "de": "usu",
+     "a": "cdc2",
+     "tipo": "flujo"
+    },
+    {
+     "de": "cdc2",
+     "a": "lh",
+     "tipo": "flujo"
+    },
+    {
+     "de": "lh",
+     "a": "sql",
+     "tipo": "flujo"
+    },
+    {
+     "de": "sql",
+     "a": "bi",
+     "tipo": "flujo"
+    },
+    {
+     "de": "vec",
+     "a": "inf",
+     "tipo": "contexto"
+    }
+   ],
+   "declaraciones": [
+    "base_juridica"
+   ]
+  },
+  {
+   "id": "perecederos_sin_meteo",
+   "supuesto": "perecederos",
+   "resultado": "suspende",
+   "requisito_incumplido": 1,
+   "nodos": [
+    {
+     "id": "cdc",
+     "componente": "conector_batch",
+     "unidades": 2,
+     "ventana_s": 86400,
+     "factor_salida": 1,
+     "retencion_dias": 0,
+     "compresion": 1,
+     "replicas": 1,
+     "reintentos": false
+    },
+    {
+     "id": "cal",
+     "componente": "calidad",
+     "unidades": 2,
+     "ventana_s": 0,
+     "factor_salida": 0.98,
+     "retencion_dias": 0,
+     "compresion": 1,
+     "replicas": 1,
+     "tratamientos": [
+      "validacion_esquema"
+     ]
+    },
+    {
+     "id": "sb",
+     "componente": "spark_batch",
+     "unidades": 2,
+     "ventana_s": 0,
+     "factor_salida": 0.1,
+     "retencion_dias": 0,
+     "compresion": 1,
+     "replicas": 1
+    },
+    {
+     "id": "dwh",
+     "componente": "data_warehouse",
+     "unidades": 2,
+     "ventana_s": 0,
+     "factor_salida": 1,
+     "retencion_dias": 730,
+     "compresion": 4,
+     "replicas": 1,
+     "controles": [
+      "retencion"
+     ],
+     "copia_programada": false,
+     "uso_transaccional": false
+    },
+    {
+     "id": "bi",
+     "componente": "panel_bi",
+     "unidades": 2,
+     "ventana_s": 0,
+     "factor_salida": 1,
+     "retencion_dias": 0,
+     "compresion": 1,
+     "replicas": 1,
+     "afecta_personas": false
+    },
+    {
+     "id": "train",
+     "componente": "entrenamiento_ml",
+     "unidades": 1,
+     "ventana_s": 0,
+     "factor_salida": 0.001,
+     "retencion_dias": 0,
+     "compresion": 1,
+     "replicas": 1
+    },
+    {
+     "id": "inf",
+     "componente": "inferencia_ml",
+     "unidades": 1,
+     "ventana_s": 0,
+     "factor_salida": 1,
+     "retencion_dias": 0,
+     "compresion": 1,
+     "replicas": 1
+    },
+    {
+     "id": "rep",
+     "componente": "informe",
+     "unidades": 1,
+     "ventana_s": 0,
+     "factor_salida": 1,
+     "retencion_dias": 0,
+     "compresion": 1,
+     "replicas": 1,
+     "afecta_personas": false
+    }
+   ],
+   "aristas": [
+    {
+     "de": "ventas",
+     "a": "cdc",
+     "tipo": "flujo"
+    },
+    {
+     "de": "inv",
+     "a": "cdc",
+     "tipo": "flujo"
+    },
+    {
+     "de": "cdc",
+     "a": "cal",
+     "tipo": "flujo"
+    },
+    {
+     "de": "cal",
+     "a": "sb",
+     "tipo": "flujo"
+    },
+    {
+     "de": "sb",
+     "a": "dwh",
+     "tipo": "flujo"
+    },
+    {
+     "de": "dwh",
+     "a": "bi",
+     "tipo": "flujo"
+    },
+    {
+     "de": "dwh",
+     "a": "inf",
+     "tipo": "flujo"
+    },
+    {
+     "de": "inf",
+     "a": "rep",
+     "tipo": "flujo"
+    },
+    {
+     "de": "dwh",
+     "a": "train",
+     "tipo": "flujo"
+    },
+    {
+     "de": "train",
+     "a": "inf",
+     "tipo": "contexto"
+    }
+   ],
+   "declaraciones": [
+    "diccionario",
+    "kpi_desperdicio"
+   ]
+  }
+ ]
+}

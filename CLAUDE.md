@@ -7,6 +7,7 @@ Juego web educativo sobre arquitecturas Big Data. Aplicación estática en GitHu
 - Escribe las pruebas del motor antes que el motor. Ejecuta las pruebas antes de dar algo por terminado.
 - Nunca cambies un valor esperado para que pase una prueba. Muestra el antes y el después y espera aprobación.
 - El motor es determinista: sin azar, sin fecha actual y sin dependencias de la interfaz. Calcula sin redondear.
+- Las reglas, las fórmulas y la nota son iguales para todos los supuestos. Un supuesto solo aporta datos. `validation`, `simulation` y `evaluation` no conocen el nombre ni el identificador del supuesto, y la solución de referencia nunca se usa para calcular la nota.
 - Nada de claves, analítica de terceros ni envío de datos.
 - Este repositorio es público. No añadas documentos internos, material del curso ni referencias a él.
 - No hagas push ni publiques sin que se pida.
@@ -46,3 +47,4 @@ Necesita Node 22.12 o posterior.
 | `npm run build` | Revisión de tipos y compilación en `dist/` |
 | `npm run e2e` | Recorridos de Playwright con el Chrome instalado |
 | `npm run medir` | Medición del hito 1 con la ventana visible y los umbrales de fotogramas |
+| `npm run informe-referencia` | Valor esperado y calculado de cada supuesto. No cambia ningún valor |
