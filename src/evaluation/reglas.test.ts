@@ -44,6 +44,9 @@ const y = (...cambios: Cambio[]): Cambio => (c) => cambios.reduce((acc, f) => f(
 
 const suelto: NodoDiseno = { id: 'suelto', componente: 'calidad', unidades: 1, ventana_s: 0, factor_salida: 1, retencion_dias: 0, compresion: 1, replicas: 1 };
 
+/** Recibe datos pero no los lleva a ningún consumidor de un objetivo */
+const extra: NodoDiseno = { ...suelto, id: 'extra' };
+
 type Comprobacion = 'hallazgo' | 'gobierno' | 'requisito3';
 
 interface EntradaRegla {
@@ -89,10 +92,12 @@ const TABLA: readonly EntradaRegla[] = [
   { regla: 'CICLO', supuesto: 'trafico', cambio: conArista({ de: 'rep', a: 'cal', tipo: 'flujo' }) },
   { regla: 'NODO_SUELTO', supuesto: 'perecederos', cambio: conNodo(suelto) },
   { regla: 'NODO_SUELTO', supuesto: 'musica', cambio: conNodo(suelto) },
+  { regla: 'NODO_SIN_APORTE', supuesto: 'perecederos', cambio: y(conNodo(extra), conArista({ de: 'cal', a: 'extra', tipo: 'flujo' })) },
+  { regla: 'NODO_SIN_APORTE', supuesto: 'averias', cambio: y(conNodo(extra), conArista({ de: 'lake', a: 'extra', tipo: 'flujo' })) },
   { regla: 'ANALITICA_SIN_MODELO', supuesto: 'perecederos', cambio: objetivo('panel', { analitica: 'predictiva' }) },
   { regla: 'ANALITICA_SIN_MODELO', supuesto: 'trafico', cambio: objetivo('mapa', { analitica: 'predictiva' }) },
   { regla: 'FUENTE_A_CONSUMO', supuesto: 'perecederos', cambio: conArista({ de: 'ventas', a: 'bi', tipo: 'flujo' }) },
-  { regla: 'FUENTE_A_CONSUMO', supuesto: 'B', cambio: conArista({ de: 'sens', a: 'bi', tipo: 'flujo' }) },
+  { regla: 'FUENTE_A_CONSUMO', supuesto: 'B', cambio: conArista({ de: 'sens', a: 'rep', tipo: 'flujo' }) },
   { regla: 'REFERENCIA_INEXISTENTE', supuesto: 'averias', cambio: conArista({ de: 'cal', a: 'no_existe', tipo: 'flujo' }) },
   { regla: 'REFERENCIA_INEXISTENTE', supuesto: 'C', cambio: conArista({ de: 'fantasma', a: 'bi', tipo: 'flujo' }) },
   { regla: 'REQUISITO_3', supuesto: 'averias', cambio: nodo('fl', { ventana_s: 60 }), comprobacion: 'requisito3' },
@@ -143,7 +148,7 @@ describe('cobertura', () => {
     const porRegla = new Map<string, Set<string>>();
     for (const e of TABLA) porRegla.set(e.regla, (porRegla.get(e.regla) ?? new Set()).add(e.supuesto));
     const reglas = [
-      'FUENTE_NECESARIA', 'CICLO', 'NODO_SUELTO', 'ANALITICA_SIN_MODELO', 'FUENTE_A_CONSUMO', 'REFERENCIA_INEXISTENTE', 'REQUISITO_3',
+      'FUENTE_NECESARIA', 'CICLO', 'NODO_SUELTO', 'NODO_SIN_APORTE', 'ANALITICA_SIN_MODELO', 'FUENTE_A_CONSUMO', 'REFERENCIA_INEXISTENTE', 'REQUISITO_3',
       ...Array.from({ length: 14 }, (_, i) => `A${String(i + 1).padStart(2, '0')}`),
       'retencion_maxima', 'controles', 'seudonimizacion_antes_de_almacenar', 'minimizacion_en_origen',
       'supervision_humana', 'copia_programada', 'tratamiento', 'declaracion',

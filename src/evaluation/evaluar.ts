@@ -17,6 +17,8 @@ const PERDIDA_MAXIMA = 0.01;
 const MARGEN_DISPONIBILIDAD = 0.05;
 const RESTA_SOBREDIMENSION = 10;
 const RESTA_SOBREDIMENSION_MAXIMA = 30;
+const RESTA_SIN_APORTE = 2;
+const RESTA_SIN_APORTE_MAXIMA = 6;
 
 export interface ResultadoEvaluacion {
   readonly simulacion: ResultadoSimulacion;
@@ -118,7 +120,10 @@ export function evaluar(catalogo: Catalogo, escenario: Escenario, diseno: Diseno
   const C = Math.max(0, (exceso <= 0 ? 100 : Math.max(0, 100 * (1 - exceso / (0.5 * escenario.presupuestoMes)))) - restaA12);
   const G = gobierno.length === 0 ? 100 : (100 * gobierno.filter((x) => x.cumplido).length) / gobierno.length;
 
-  let nota = 0.3 * F + 0.25 * L + 0.25 * C + 0.2 * G;
+  const sinAporte = validacion.hallazgos.filter((h) => h.regla === 'NODO_SIN_APORTE' || h.regla === 'NODO_SUELTO').length;
+  const restaSimplicidad = Math.min(RESTA_SIN_APORTE_MAXIMA, RESTA_SIN_APORTE * sinAporte);
+
+  let nota = Math.max(0, 0.3 * F + 0.25 * L + 0.25 * C + 0.2 * G - restaSimplicidad);
   if (requisitos.size > 0) nota = Math.min(nota, NOTA_MAXIMA_SIN_REQUISITOS);
   const aprobado = requisitos.size === 0 && nota >= 60;
   const cumpleSla = objetivos.every(({ o, r }) => r?.alcanzable && r.latencia <= o.slaSegundos);

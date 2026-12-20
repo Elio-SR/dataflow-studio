@@ -8,7 +8,7 @@ import {
   type ResultadoSimulacion,
   type ResultadoValidacion,
 } from '../domain';
-import { alcanzables, antecesores, capaDe, crearGrafo, marcasPersonales, nodosDelObjetivo } from './grafo';
+import { alcanzables, antecesores, capaDe, crearGrafo, marcasPersonales, nodosDelObjetivo, nodosQueAportan } from './grafo';
 
 /** Umbral de A12: utilización en pico por debajo del 5 % */
 const UMBRAL_SOBREDIMENSION = 0.05;
@@ -43,8 +43,10 @@ export function validar(
 
   // Grafo
   if (g.orden === null) anotar('CICLO', 'error', []);
+  const aportan = nodosQueAportan(escenario, g);
   for (const n of diseno.nodos) {
     if ((g.predecesores.get(n.id)?.length ?? 0) + (g.sucesores.get(n.id)?.length ?? 0) === 0) anotar('NODO_SUELTO', 'aviso', [n.id]);
+    else if (!aportan.has(n.id)) anotar('NODO_SIN_APORTE', 'aviso', [n.id]);
   }
   for (const o of escenario.objetivos) {
     for (const f of o.fuentesNecesarias) {

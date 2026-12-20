@@ -81,6 +81,34 @@ export function nodosDelObjetivo(g: Grafo, fuente: string, consumidor: string): 
   return new Set([...desde].filter((v) => hasta.has(v) && g.nodos.has(v)));
 }
 
+/**
+ * Nodos que aportan a algún objetivo: están en un camino, de flujo o de contexto, entre una de sus fuentes
+ * necesarias y su consumidor. Un nodo sin entradas que da contexto a un nodo que aporta también aporta,
+ * porque su función no es transportar datos (por ejemplo, la supervisión humana).
+ */
+export function nodosQueAportan(escenario: Escenario, g: Grafo): Set<string> {
+  const aportan = new Set<string>();
+  for (const o of escenario.objetivos) {
+    const hasta = antecesores(g, o.consumidor, true);
+    for (const f of o.fuentesNecesarias) {
+      for (const v of alcanzables(g, f, true)) if (hasta.has(v) && g.nodos.has(v)) aportan.add(v);
+    }
+  }
+  let cambia = true;
+  while (cambia) {
+    cambia = false;
+    for (const id of g.nodos.keys()) {
+      if (aportan.has(id) || (g.predecesores.get(id)?.length ?? 0) > 0) continue;
+      const salidas = g.sucesores.get(id) ?? [];
+      if (salidas.length > 0 && salidas.every((a) => a.tipo === 'contexto') && salidas.some((a) => aportan.has(a.a))) {
+        aportan.add(id);
+        cambia = true;
+      }
+    }
+  }
+  return aportan;
+}
+
 export function capaDe(catalogo: Catalogo, componente: string): string | undefined {
   return catalogo.componentes.get(componente)?.capa;
 }

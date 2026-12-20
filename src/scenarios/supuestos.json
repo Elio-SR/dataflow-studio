@@ -1868,6 +1868,17 @@
      "retencion_dias": 0,
      "compresion": 1,
      "replicas": 1
+    },
+    {
+     "id": "promo",
+     "componente": "api_recomendacion",
+     "unidades": 1,
+     "ventana_s": 0,
+     "factor_salida": 1,
+     "retencion_dias": 0,
+     "compresion": 1,
+     "replicas": 1,
+     "afecta_personas": false
     }
    ],
    "aristas": [
@@ -1985,6 +1996,11 @@
      "de": "train",
      "a": "inf",
      "tipo": "contexto"
+    },
+    {
+     "de": "inf",
+     "a": "promo",
+     "tipo": "flujo"
     }
    ],
    "objetivos": [
@@ -2063,12 +2079,39 @@
       ]
      },
      "analitica": "predictiva"
+    },
+    {
+     "id": "promo",
+     "fuenteDisparo": "ate",
+     "consumidor": "promo",
+     "fuentesNecesarias": [
+      "ventas",
+      "cli",
+      "ate"
+     ],
+     "slaSegundos": 115200,
+     "critico": false,
+     "disponibilidadMinima": 0.9,
+     "esperado": {
+      "latencia_s": 86486.38,
+      "disponibilidad": 0.9321,
+      "camino": [
+       "cdc2",
+       "anon2",
+       "vec",
+       "lh",
+       "sql",
+       "inf",
+       "promo"
+      ]
+     },
+     "analitica": "prescriptiva"
     }
    ],
    "esperado": {
-    "coste_nodos": 1580,
+    "coste_nodos": 1640,
     "coste_almacenamiento": 69,
-    "coste_total": 1649,
+    "coste_total": 1709,
     "perdida": 0,
     "utilizacion_maxima": 0.0222,
     "nota_minima": 90
@@ -3139,32 +3182,6 @@
      "afecta_personas": false
     },
     {
-     "id": "wide",
-     "componente": "columnas_anchas",
-     "unidades": 3,
-     "ventana_s": 0,
-     "factor_salida": 1,
-     "retencion_dias": 90,
-     "compresion": 2,
-     "replicas": 3,
-     "controles": [
-      "retencion"
-     ],
-     "copia_programada": false,
-     "uso_transaccional": false
-    },
-    {
-     "id": "bi",
-     "componente": "panel_bi",
-     "unidades": 1,
-     "ventana_s": 0,
-     "factor_salida": 1,
-     "retencion_dias": 0,
-     "compresion": 1,
-     "replicas": 1,
-     "afecta_personas": false
-    },
-    {
      "id": "lake",
      "componente": "objetos",
      "unidades": 1,
@@ -3225,16 +3242,6 @@
     {
      "de": "fl",
      "a": "al",
-     "tipo": "flujo"
-    },
-    {
-     "de": "cal",
-     "a": "wide",
-     "tipo": "flujo"
-    },
-    {
-     "de": "wide",
-     "a": "bi",
      "tipo": "flujo"
     },
     {
@@ -3303,11 +3310,11 @@
     }
    ],
    "esperado": {
-    "coste_nodos": 1190,
-    "coste_almacenamiento": 164,
-    "coste_total": 1354,
+    "coste_nodos": 810,
+    "coste_almacenamiento": 54,
+    "coste_total": 864,
     "perdida": 0,
-    "utilizacion_maxima": 0.0784,
+    "utilizacion_maxima": 0.021,
     "nota_minima": 90
    },
    "declaraciones": [
