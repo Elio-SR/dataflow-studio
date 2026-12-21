@@ -35,4 +35,14 @@ Juego web educativo sobre arquitecturas Big Data. Aplicación estática en GitHu
 60 fotogramas por segundo con 40 nodos, 60 conexiones y 600 partículas; 30 o más al arrastrar. Simulación en menos de 50 ms.
 
 ## Comandos
-Se completará al crear el proyecto: instalar, desarrollo, pruebas, revisión de tipos y compilación.
+Necesita Node 22.12 o posterior.
+
+| Comando | Qué hace |
+|---|---|
+| `npm install` | Instala las dependencias |
+| `npm run dev` | Servidor de desarrollo en `http://localhost:5173` |
+| `npm test` | Pruebas unitarias con Vitest |
+| `npm run typecheck` | Revisión de tipos |
+| `npm run build` | Revisión de tipos y compilación en `dist/` |
+| `npm run e2e` | Recorridos de Playwright con el Chrome instalado |
+| `npm run medir` | Medición del hito 1 con la ventana visible y los umbrales de fotogramas |

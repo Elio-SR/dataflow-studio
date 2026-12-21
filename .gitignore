@@ -1,0 +1,17 @@
+node_modules/
+dist/
+coverage/
+playwright-report/
+test-results/
+.env
+.env.*
+.DS_Store
+*.log
+CLAUDE.local.md
+.claude/settings.local.json
+
+# Material interno: nunca debe publicarse
+/interno/
+*.pdf
+*ESPECIFICACION*.md
+*ESTADO-Y-TAREAS*.md
