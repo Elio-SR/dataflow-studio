@@ -47,7 +47,4 @@ Necesita Node 22.12 o posterior.
 | `npm run build` | Revisión de tipos y compilación en `dist/` |
 | `npm run e2e` | Recorridos de Playwright con el Chrome instalado |
 | `npm run medir` | Medición del hito 1 con la ventana visible y los umbrales de fotogramas |
-<<<<<<< HEAD
-=======
 | `npm run informe-referencia` | Valor esperado y calculado de cada supuesto. No cambia ningún valor |
->>>>>>> feat/hito-2-motor
