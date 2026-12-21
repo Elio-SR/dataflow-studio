@@ -10,12 +10,22 @@
     "typecheck": "tsc --noEmit -p tsconfig.json",
     "test": "vitest run",
     "e2e": "playwright test",
+<<<<<<< HEAD
     "medir": "MEDIR_UMBRALES=1 playwright test --headed"
+=======
+    "medir": "MEDIR_UMBRALES=1 playwright test --headed",
+    "informe-referencia": "vitest run --config vitest.informe.config.ts --silent=false"
+>>>>>>> feat/hito-2-motor
   },
   "dependencies": {
     "@xyflow/react": "13.1.0",
     "react": "19.3.1",
+<<<<<<< HEAD
     "react-dom": "19.3.1"
+=======
+    "react-dom": "19.3.1",
+    "zod": "4.6.7"
+>>>>>>> feat/hito-2-motor
   },
   "devDependencies": {
     "@playwright/test": "1.66.1",
