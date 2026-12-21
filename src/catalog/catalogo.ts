@@ -2,6 +2,8 @@ import { z } from 'zod';
 import type { Catalogo, Componente } from '../domain';
 import datos from './catalogo.json';
 
+const formato = z.enum(['tabla', 'semiestructurado', 'binario', 'vector', 'agregado']);
+
 const esquemaComponente = z.object({
   id: z.string().min(1),
   nombre: z.string().min(1),
@@ -15,6 +17,11 @@ const esquemaComponente = z.object({
   min_unidades: z.number().int().positive(),
   disponibilidad: z.number().gt(0).lte(1),
   redundancia_incluida: z.boolean().optional(),
+  entradas: z.array(formato).min(1),
+  salidas: z.array(formato).min(1).optional(),
+  modos: z.array(z.enum(['batch', 'microbatch', 'stream'])).min(1).optional(),
+  entradas_desaconsejadas: z.array(formato).optional(),
+  continuo_desaconsejado: z.boolean().optional(),
 });
 
 const esquemaCatalogo = z.object({

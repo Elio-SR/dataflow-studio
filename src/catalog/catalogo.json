@@ -5,7 +5,7 @@
  "componentes": [
   {
    "id": "conector_batch",
-   "nombre": "Conector batch (Sqoop)",
+   "nombre": "Conector batch",
    "capa": "ingesta",
    "cap_mb_s": 50.0,
    "cap_ev_s": 20000.0,
@@ -13,7 +13,15 @@
    "buffer_gb": 0.0,
    "coste_ud_mes": 40.0,
    "min_unidades": 1,
-   "disponibilidad": 0.99
+   "disponibilidad": 0.99,
+   "entradas": [
+    "tabla",
+    "semiestructurado",
+    "binario"
+   ],
+   "modos": [
+    "batch"
+   ]
   },
   {
    "id": "recolector_logs",
@@ -25,7 +33,19 @@
    "buffer_gb": 1.0,
    "coste_ud_mes": 40.0,
    "min_unidades": 1,
-   "disponibilidad": 0.99
+   "disponibilidad": 0.99,
+   "entradas": [
+    "semiestructurado",
+    "binario",
+    "tabla"
+   ],
+   "modos": [
+    "stream",
+    "microbatch"
+   ],
+   "entradas_desaconsejadas": [
+    "tabla"
+   ]
   },
   {
    "id": "flujo_visual",
@@ -37,7 +57,19 @@
    "buffer_gb": 10.0,
    "coste_ud_mes": 60.0,
    "min_unidades": 1,
-   "disponibilidad": 0.99
+   "disponibilidad": 0.99,
+   "entradas": [
+    "tabla",
+    "semiestructurado",
+    "binario",
+    "vector",
+    "agregado"
+   ],
+   "modos": [
+    "batch",
+    "microbatch",
+    "stream"
+   ]
   },
   {
    "id": "broker",
@@ -49,7 +81,16 @@
    "buffer_gb": 100.0,
    "coste_ud_mes": 90.0,
    "min_unidades": 3,
-   "disponibilidad": 0.99
+   "disponibilidad": 0.99,
+   "entradas": [
+    "tabla",
+    "semiestructurado",
+    "vector",
+    "agregado"
+   ],
+   "modos": [
+    "stream"
+   ]
   },
   {
    "id": "pasarela_mqtt",
@@ -61,7 +102,15 @@
    "buffer_gb": 1.0,
    "coste_ud_mes": 35.0,
    "min_unidades": 1,
-   "disponibilidad": 0.99
+   "disponibilidad": 0.99,
+   "entradas": [
+    "semiestructurado",
+    "tabla",
+    "agregado"
+   ],
+   "modos": [
+    "stream"
+   ]
   },
   {
    "id": "api_directa",
@@ -73,7 +122,16 @@
    "buffer_gb": 0.0,
    "coste_ud_mes": 15.0,
    "min_unidades": 1,
-   "disponibilidad": 0.99
+   "disponibilidad": 0.99,
+   "entradas": [
+    "semiestructurado",
+    "tabla"
+   ],
+   "modos": [
+    "batch",
+    "microbatch",
+    "stream"
+   ]
   },
   {
    "id": "web_scraping",
@@ -85,7 +143,13 @@
    "buffer_gb": 0.0,
    "coste_ud_mes": 20.0,
    "min_unidades": 1,
-   "disponibilidad": 0.99
+   "disponibilidad": 0.99,
+   "entradas": [
+    "semiestructurado"
+   ],
+   "modos": [
+    "batch"
+   ]
   },
   {
    "id": "edge",
@@ -97,7 +161,20 @@
    "buffer_gb": 1.0,
    "coste_ud_mes": 25.0,
    "min_unidades": 1,
-   "disponibilidad": 0.99
+   "disponibilidad": 0.99,
+   "entradas": [
+    "semiestructurado",
+    "tabla",
+    "binario"
+   ],
+   "salidas": [
+    "agregado",
+    "semiestructurado",
+    "tabla"
+   ],
+   "modos": [
+    "stream"
+   ]
   },
   {
    "id": "mapreduce",
@@ -109,7 +186,19 @@
    "buffer_gb": 0.0,
    "coste_ud_mes": 60.0,
    "min_unidades": 1,
-   "disponibilidad": 0.99
+   "disponibilidad": 0.99,
+   "entradas": [
+    "tabla",
+    "semiestructurado",
+    "binario"
+   ],
+   "salidas": [
+    "tabla",
+    "agregado"
+   ],
+   "modos": [
+    "batch"
+   ]
   },
   {
    "id": "spark_batch",
@@ -121,7 +210,19 @@
    "buffer_gb": 0.0,
    "coste_ud_mes": 110.0,
    "min_unidades": 1,
-   "disponibilidad": 0.99
+   "disponibilidad": 0.99,
+   "entradas": [
+    "tabla",
+    "semiestructurado",
+    "binario"
+   ],
+   "salidas": [
+    "tabla",
+    "agregado"
+   ],
+   "modos": [
+    "batch"
+   ]
   },
   {
    "id": "spark_microbatch",
@@ -133,7 +234,19 @@
    "buffer_gb": 5.0,
    "coste_ud_mes": 130.0,
    "min_unidades": 1,
-   "disponibilidad": 0.99
+   "disponibilidad": 0.99,
+   "entradas": [
+    "tabla",
+    "semiestructurado",
+    "agregado"
+   ],
+   "salidas": [
+    "tabla",
+    "agregado"
+   ],
+   "modos": [
+    "microbatch"
+   ]
   },
   {
    "id": "flink",
@@ -145,7 +258,20 @@
    "buffer_gb": 5.0,
    "coste_ud_mes": 150.0,
    "min_unidades": 1,
-   "disponibilidad": 0.99
+   "disponibilidad": 0.99,
+   "entradas": [
+    "tabla",
+    "semiestructurado",
+    "agregado"
+   ],
+   "salidas": [
+    "agregado",
+    "semiestructurado",
+    "tabla"
+   ],
+   "modos": [
+    "stream"
+   ]
   },
   {
    "id": "sql_elt",
@@ -157,7 +283,20 @@
    "buffer_gb": 0.0,
    "coste_ud_mes": 40.0,
    "min_unidades": 1,
-   "disponibilidad": 0.99
+   "disponibilidad": 0.99,
+   "entradas": [
+    "tabla",
+    "semiestructurado",
+    "agregado",
+    "vector"
+   ],
+   "salidas": [
+    "tabla",
+    "agregado"
+   ],
+   "modos": [
+    "batch"
+   ]
   },
   {
    "id": "calidad",
@@ -169,7 +308,17 @@
    "buffer_gb": 0.0,
    "coste_ud_mes": 30.0,
    "min_unidades": 1,
-   "disponibilidad": 0.99
+   "disponibilidad": 0.99,
+   "entradas": [
+    "tabla",
+    "semiestructurado",
+    "agregado"
+   ],
+   "modos": [
+    "batch",
+    "microbatch",
+    "stream"
+   ]
   },
   {
    "id": "anonimizacion_seudonimizacion",
@@ -181,7 +330,19 @@
    "buffer_gb": 0.0,
    "coste_ud_mes": 30.0,
    "min_unidades": 1,
-   "disponibilidad": 0.99
+   "disponibilidad": 0.99,
+   "entradas": [
+    "tabla",
+    "semiestructurado",
+    "binario",
+    "vector",
+    "agregado"
+   ],
+   "modos": [
+    "batch",
+    "microbatch",
+    "stream"
+   ]
   },
   {
    "id": "vectorizacion",
@@ -193,7 +354,19 @@
    "buffer_gb": 0.0,
    "coste_ud_mes": 200.0,
    "min_unidades": 1,
-   "disponibilidad": 0.99
+   "disponibilidad": 0.99,
+   "entradas": [
+    "binario",
+    "semiestructurado",
+    "tabla"
+   ],
+   "salidas": [
+    "vector"
+   ],
+   "modos": [
+    "batch",
+    "stream"
+   ]
   },
   {
    "id": "entrenamiento_ml",
@@ -205,7 +378,19 @@
    "buffer_gb": 0.0,
    "coste_ud_mes": 200.0,
    "min_unidades": 1,
-   "disponibilidad": 0.99
+   "disponibilidad": 0.99,
+   "entradas": [
+    "tabla",
+    "semiestructurado",
+    "vector",
+    "agregado"
+   ],
+   "salidas": [
+    "tabla"
+   ],
+   "modos": [
+    "batch"
+   ]
   },
   {
    "id": "inferencia_ml",
@@ -217,7 +402,21 @@
    "buffer_gb": 0.0,
    "coste_ud_mes": 120.0,
    "min_unidades": 1,
-   "disponibilidad": 0.99
+   "disponibilidad": 0.99,
+   "entradas": [
+    "tabla",
+    "semiestructurado",
+    "vector",
+    "agregado"
+   ],
+   "salidas": [
+    "tabla"
+   ],
+   "modos": [
+    "batch",
+    "microbatch",
+    "stream"
+   ]
   },
   {
    "id": "servidor_archivos",
@@ -231,7 +430,14 @@
    "coste_tb_mes": 50.0,
    "min_unidades": 1,
    "disponibilidad": 0.99,
-   "redundancia_incluida": false
+   "redundancia_incluida": false,
+   "entradas": [
+    "tabla",
+    "semiestructurado",
+    "binario",
+    "vector",
+    "agregado"
+   ]
   },
   {
    "id": "almacen_bloques",
@@ -245,7 +451,14 @@
    "coste_tb_mes": 90.0,
    "min_unidades": 1,
    "disponibilidad": 0.99,
-   "redundancia_incluida": false
+   "redundancia_incluida": false,
+   "entradas": [
+    "tabla",
+    "semiestructurado",
+    "binario",
+    "vector",
+    "agregado"
+   ]
   },
   {
    "id": "objetos",
@@ -259,7 +472,14 @@
    "coste_tb_mes": 22.0,
    "min_unidades": 1,
    "disponibilidad": 0.99,
-   "redundancia_incluida": true
+   "redundancia_incluida": true,
+   "entradas": [
+    "tabla",
+    "semiestructurado",
+    "binario",
+    "vector",
+    "agregado"
+   ]
   },
   {
    "id": "objetos_frio",
@@ -273,7 +493,14 @@
    "coste_tb_mes": 4.0,
    "min_unidades": 1,
    "disponibilidad": 0.99,
-   "redundancia_incluida": true
+   "redundancia_incluida": true,
+   "entradas": [
+    "tabla",
+    "semiestructurado",
+    "binario",
+    "vector",
+    "agregado"
+   ]
   },
   {
    "id": "hdfs",
@@ -287,7 +514,14 @@
    "coste_tb_mes": 15.0,
    "min_unidades": 3,
    "disponibilidad": 0.99,
-   "redundancia_incluida": false
+   "redundancia_incluida": false,
+   "entradas": [
+    "tabla",
+    "semiestructurado",
+    "binario",
+    "vector",
+    "agregado"
+   ]
   },
   {
    "id": "relacional",
@@ -301,7 +535,16 @@
    "coste_tb_mes": 110.0,
    "min_unidades": 1,
    "disponibilidad": 0.99,
-   "redundancia_incluida": false
+   "redundancia_incluida": false,
+   "entradas": [
+    "tabla",
+    "semiestructurado",
+    "agregado"
+   ],
+   "entradas_desaconsejadas": [
+    "semiestructurado"
+   ],
+   "continuo_desaconsejado": true
   },
   {
    "id": "documental",
@@ -315,7 +558,11 @@
    "coste_tb_mes": 120.0,
    "min_unidades": 1,
    "disponibilidad": 0.99,
-   "redundancia_incluida": false
+   "redundancia_incluida": false,
+   "entradas": [
+    "semiestructurado",
+    "tabla"
+   ]
   },
   {
    "id": "clave_valor",
@@ -329,7 +576,13 @@
    "coste_tb_mes": 2000.0,
    "min_unidades": 1,
    "disponibilidad": 0.99,
-   "redundancia_incluida": false
+   "redundancia_incluida": false,
+   "entradas": [
+    "tabla",
+    "semiestructurado",
+    "vector",
+    "agregado"
+   ]
   },
   {
    "id": "columnas_anchas",
@@ -343,7 +596,12 @@
    "coste_tb_mes": 60.0,
    "min_unidades": 3,
    "disponibilidad": 0.99,
-   "redundancia_incluida": false
+   "redundancia_incluida": false,
+   "entradas": [
+    "tabla",
+    "semiestructurado",
+    "agregado"
+   ]
   },
   {
    "id": "grafos",
@@ -357,7 +615,11 @@
    "coste_tb_mes": 150.0,
    "min_unidades": 1,
    "disponibilidad": 0.99,
-   "redundancia_incluida": false
+   "redundancia_incluida": false,
+   "entradas": [
+    "tabla",
+    "semiestructurado"
+   ]
   },
   {
    "id": "data_warehouse",
@@ -371,7 +633,15 @@
    "coste_tb_mes": 40.0,
    "min_unidades": 1,
    "disponibilidad": 0.99,
-   "redundancia_incluida": true
+   "redundancia_incluida": true,
+   "entradas": [
+    "tabla",
+    "semiestructurado",
+    "agregado"
+   ],
+   "entradas_desaconsejadas": [
+    "semiestructurado"
+   ]
   },
   {
    "id": "lakehouse",
@@ -385,7 +655,14 @@
    "coste_tb_mes": 24.0,
    "min_unidades": 1,
    "disponibilidad": 0.99,
-   "redundancia_incluida": true
+   "redundancia_incluida": true,
+   "entradas": [
+    "tabla",
+    "semiestructurado",
+    "binario",
+    "vector",
+    "agregado"
+   ]
   },
   {
    "id": "panel_bi",
@@ -397,7 +674,11 @@
    "buffer_gb": 0,
    "coste_ud_mes": 50.0,
    "min_unidades": 1,
-   "disponibilidad": 0.99
+   "disponibilidad": 0.99,
+   "entradas": [
+    "tabla",
+    "agregado"
+   ]
   },
   {
    "id": "informe",
@@ -409,7 +690,11 @@
    "buffer_gb": 0,
    "coste_ud_mes": 20.0,
    "min_unidades": 1,
-   "disponibilidad": 0.99
+   "disponibilidad": 0.99,
+   "entradas": [
+    "tabla",
+    "agregado"
+   ]
   },
   {
    "id": "alerta",
@@ -421,7 +706,12 @@
    "buffer_gb": 0,
    "coste_ud_mes": 20.0,
    "min_unidades": 1,
-   "disponibilidad": 0.99
+   "disponibilidad": 0.99,
+   "entradas": [
+    "semiestructurado",
+    "tabla",
+    "agregado"
+   ]
   },
   {
    "id": "api_recomendacion",
@@ -433,7 +723,12 @@
    "buffer_gb": 0,
    "coste_ud_mes": 60.0,
    "min_unidades": 1,
-   "disponibilidad": 0.99
+   "disponibilidad": 0.99,
+   "entradas": [
+    "tabla",
+    "agregado",
+    "vector"
+   ]
   },
   {
    "id": "consulta_federada",
@@ -445,7 +740,12 @@
    "buffer_gb": 0,
    "coste_ud_mes": 90.0,
    "min_unidades": 1,
-   "disponibilidad": 0.99
+   "disponibilidad": 0.99,
+   "entradas": [
+    "tabla",
+    "semiestructurado",
+    "agregado"
+   ]
   },
   {
    "id": "supervision_humana",
@@ -457,7 +757,12 @@
    "buffer_gb": 0,
    "coste_ud_mes": 300.0,
    "min_unidades": 1,
-   "disponibilidad": 0.99
+   "disponibilidad": 0.99,
+   "entradas": [
+    "tabla",
+    "semiestructurado",
+    "agregado"
+   ]
   }
  ]
 }

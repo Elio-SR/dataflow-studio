@@ -23,7 +23,9 @@
      "factor_pico": 24,
      "datos_personales": "no",
      "origen": "interno",
-     "defectos": []
+     "defectos": [],
+     "estructura": "estructurado",
+     "nombre": "Ventas de caja"
     },
     {
      "id": "inv",
@@ -32,7 +34,9 @@
      "factor_pico": 24,
      "datos_personales": "no",
      "origen": "interno",
-     "defectos": []
+     "defectos": [],
+     "estructura": "estructurado",
+     "nombre": "Inventario y caducidades"
     },
     {
      "id": "meteo",
@@ -41,7 +45,9 @@
      "factor_pico": 1,
      "datos_personales": "no",
      "origen": "remoto",
-     "defectos": []
+     "defectos": [],
+     "estructura": "semiestructurado",
+     "nombre": "Previsión meteorológica (API externa)"
     }
    ],
    "nodos": [
@@ -233,7 +239,8 @@
        "bi"
       ]
      },
-     "analitica": "descriptiva"
+     "analitica": "descriptiva",
+     "descripcion": "Panel diario de ventas, existencias y kilos desperdiciados por tienda"
     },
     {
      "id": "prev",
@@ -259,7 +266,8 @@
        "rep"
       ]
      },
-     "analitica": "predictiva"
+     "analitica": "predictiva",
+     "descripcion": "Informe de previsión de demanda por producto y tienda"
     }
    ],
    "esperado": {
@@ -289,6 +297,31 @@
      "id": "kpi_desperdicio",
      "texto": "KPI de kilos desperdiciados"
     }
+   ],
+   "identidad": {
+    "titulo": "Perecederos en supermercados",
+    "sector": "Distribución alimentaria",
+    "dificultad": 1,
+    "contexto": "Una cadena de supermercados tira cada semana fruta, verdura y lácteos caducados. Quiere saber cada mañana qué se vendió y qué queda en cada tienda, y prever cuánto venderá de cada producto teniendo en cuenta el tiempo, para pedir solo lo necesario. Los datos de ayer deben estar listos hoy a las 8:00."
+   },
+   "bandeja": [
+    "conector_batch",
+    "api_directa",
+    "calidad",
+    "spark_batch",
+    "data_warehouse",
+    "panel_bi",
+    "entrenamiento_ml",
+    "inferencia_ml",
+    "informe",
+    "broker",
+    "spark_microbatch",
+    "flink",
+    "mapreduce",
+    "sql_elt",
+    "objetos",
+    "lakehouse",
+    "relacional"
    ]
   },
   {
@@ -304,7 +337,8 @@
      "factor_pico": 1,
      "datos_personales": "no",
      "origen": "interno",
-     "defectos": []
+     "defectos": [],
+     "estructura": "semiestructurado"
     },
     {
      "id": "partes",
@@ -313,7 +347,8 @@
      "factor_pico": 1,
      "datos_personales": "no",
      "origen": "interno",
-     "defectos": []
+     "defectos": [],
+     "estructura": "estructurado"
     }
    ],
    "nodos": [
@@ -601,7 +636,8 @@
      "factor_pico": 2,
      "datos_personales": "si",
      "origen": "remoto",
-     "defectos": []
+     "defectos": [],
+     "estructura": "semiestructurado"
     },
     {
      "id": "ped",
@@ -610,7 +646,8 @@
      "factor_pico": 24,
      "datos_personales": "si",
      "origen": "interno",
-     "defectos": []
+     "defectos": [],
+     "estructura": "estructurado"
     },
     {
      "id": "traf",
@@ -619,7 +656,8 @@
      "factor_pico": 1,
      "datos_personales": "no",
      "origen": "remoto",
-     "defectos": []
+     "defectos": [],
+     "estructura": "semiestructurado"
     }
    ],
    "nodos": [
@@ -986,7 +1024,8 @@
      "factor_pico": 3,
      "datos_personales": "no",
      "origen": "remoto",
-     "defectos": []
+     "defectos": [],
+     "estructura": "semiestructurado"
     },
     {
      "id": "cam",
@@ -995,7 +1034,8 @@
      "factor_pico": 2,
      "datos_personales": "si",
      "origen": "remoto",
-     "defectos": []
+     "defectos": [],
+     "estructura": "no_estructurado"
     }
    ],
    "nodos": [
@@ -1262,7 +1302,8 @@
      "factor_pico": 5,
      "datos_personales": "si",
      "origen": "interno",
-     "defectos": []
+     "defectos": [],
+     "estructura": "semiestructurado"
     },
     {
      "id": "audio",
@@ -1271,7 +1312,8 @@
      "factor_pico": 1,
      "datos_personales": "no",
      "origen": "interno",
-     "defectos": []
+     "defectos": [],
+     "estructura": "no_estructurado"
     },
     {
      "id": "usu",
@@ -1280,7 +1322,8 @@
      "factor_pico": 24,
      "datos_personales": "si",
      "origen": "interno",
-     "defectos": []
+     "defectos": [],
+     "estructura": "estructurado"
     }
    ],
    "nodos": [
@@ -1623,7 +1666,8 @@
      "factor_pico": 24,
      "datos_personales": "no",
      "origen": "interno",
-     "defectos": []
+     "defectos": [],
+     "estructura": "estructurado"
     },
     {
      "id": "inv",
@@ -1632,7 +1676,8 @@
      "factor_pico": 24,
      "datos_personales": "no",
      "origen": "interno",
-     "defectos": []
+     "defectos": [],
+     "estructura": "estructurado"
     },
     {
      "id": "cli",
@@ -1641,7 +1686,8 @@
      "factor_pico": 24,
      "datos_personales": "si",
      "origen": "interno",
-     "defectos": []
+     "defectos": [],
+     "estructura": "estructurado"
     },
     {
      "id": "web",
@@ -1650,7 +1696,8 @@
      "factor_pico": 4,
      "datos_personales": "si",
      "origen": "interno",
-     "defectos": []
+     "defectos": [],
+     "estructura": "semiestructurado"
     },
     {
      "id": "sens",
@@ -1659,7 +1706,8 @@
      "factor_pico": 2,
      "datos_personales": "no",
      "origen": "remoto",
-     "defectos": []
+     "defectos": [],
+     "estructura": "semiestructurado"
     },
     {
      "id": "ate",
@@ -1668,7 +1716,8 @@
      "factor_pico": 1,
      "datos_personales": "si",
      "origen": "interno",
-     "defectos": []
+     "defectos": [],
+     "estructura": "no_estructurado"
     }
    ],
    "nodos": [
@@ -2156,7 +2205,8 @@
      "factor_pico": 5,
      "datos_personales": "si",
      "origen": "interno",
-     "defectos": []
+     "defectos": [],
+     "estructura": "estructurado"
     },
     {
      "id": "cli",
@@ -2165,7 +2215,8 @@
      "factor_pico": 24,
      "datos_personales": "si",
      "origen": "interno",
-     "defectos": []
+     "defectos": [],
+     "estructura": "estructurado"
     }
    ],
    "nodos": [
@@ -2489,7 +2540,8 @@
      "factor_pico": 1,
      "datos_personales": "categoria_especial",
      "origen": "remoto",
-     "defectos": []
+     "defectos": [],
+     "estructura": "semiestructurado"
     },
     {
      "id": "inf_",
@@ -2498,7 +2550,8 @@
      "factor_pico": 1,
      "datos_personales": "categoria_especial",
      "origen": "interno",
-     "defectos": []
+     "defectos": [],
+     "estructura": "no_estructurado"
     }
    ],
    "nodos": [
@@ -2849,7 +2902,8 @@
      "origen": "interno",
      "defectos": [
       "duplicados"
-     ]
+     ],
+     "estructura": "semiestructurado"
     }
    ],
    "nodos": [
@@ -3120,7 +3174,8 @@
      "origen": "remoto",
      "defectos": [
       "marcas_inconsistentes"
-     ]
+     ],
+     "estructura": "semiestructurado"
     }
    ],
    "nodos": [
@@ -3350,7 +3405,8 @@
      "datos_personales": "si",
      "origen": "interno",
      "defectos": [],
-     "seudonimizada_en_origen": true
+     "seudonimizada_en_origen": true,
+     "estructura": "semiestructurado"
     }
    ],
    "nodos": [

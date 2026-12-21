@@ -22,6 +22,23 @@ describe('catálogo', () => {
     expect(conRedundancia).toEqual(['data_warehouse', 'lakehouse', 'objetos', 'objetos_frio']);
   });
 
+  it('cada componente declara los formatos que admite, y los de ingesta y procesamiento, sus modos', () => {
+    for (const c of catalogo.componentes.values()) {
+      expect(c.entradas.length, c.id).toBeGreaterThan(0);
+      if (c.capa === 'ingesta' || c.capa === 'procesamiento') expect(c.modos?.length ?? 0, c.id).toBeGreaterThan(0);
+      for (const f of c.entradas_desaconsejadas ?? []) expect(c.entradas, c.id).toContain(f);
+    }
+  });
+
+  it('el conector batch no se presenta como Sqoop, porque se usa con fuentes no relacionales', () => {
+    expect(catalogo.componentes.get('conector_batch')?.nombre).toBe('Conector batch');
+  });
+
+  it('rechaza un componente con un formato desconocido', () => {
+    const broker = { ...[...catalogo.componentes.values()][0], entradas: ['csv'] };
+    expect(() => crearCatalogo({ version: 1, fraccion_serie: 0.05, componentes: [broker] })).toThrow();
+  });
+
   it('rechaza un catálogo con datos inválidos', () => {
     expect(() => crearCatalogo({ version: 1, fraccion_serie: 0.05, componentes: [{ id: 'x' }] })).toThrow();
   });

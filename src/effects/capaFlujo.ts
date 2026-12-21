@@ -23,7 +23,7 @@ export interface OpcionesDibujo {
 const RADIO_PARTICULA = 4;
 
 /** Imagen de la partícula preparada una sola vez, para no calcular degradados en cada fotograma. */
-export function crearImagenParticula(densidad: number): HTMLCanvasElement {
+export function crearImagenParticula(densidad: number, color = '56, 189, 248'): HTMLCanvasElement {
   const escala = densidad * 2;
   const lado = Math.ceil(RADIO_PARTICULA * 2 * escala);
   const lienzo = document.createElement('canvas');
@@ -34,8 +34,8 @@ export function crearImagenParticula(densidad: number): HTMLCanvasElement {
   const centro = lado / 2;
   const degradado = ctx.createRadialGradient(centro, centro, 0, centro, centro, centro);
   degradado.addColorStop(0, 'rgba(255, 255, 255, 1)');
-  degradado.addColorStop(0.35, 'rgba(56, 189, 248, 1)');
-  degradado.addColorStop(1, 'rgba(56, 189, 248, 0)');
+  degradado.addColorStop(0.35, `rgba(${color}, 1)`);
+  degradado.addColorStop(1, `rgba(${color}, 0)`);
   ctx.fillStyle = degradado;
   ctx.fillRect(0, 0, lado, lado);
   return lienzo;

@@ -14,6 +14,8 @@ const esquemaFuente = z.object({
   datos_personales: z.enum(['no', 'si', 'categoria_especial']).default('no'),
   seudonimizada_en_origen: z.boolean().optional(),
   origen: z.enum(['interno', 'remoto']).default('interno'),
+  estructura: z.enum(['estructurado', 'semiestructurado', 'no_estructurado']),
+  nombre: z.string().min(1).optional(),
   defectos: z.array(z.enum(['duplicados', 'marcas_inconsistentes'])).default([]),
 });
 
@@ -58,6 +60,7 @@ const esquemaObjetivo = z.object({
   critico: z.boolean(),
   disponibilidadMinima: z.number().gt(0).lte(1),
   analitica: z.enum(['descriptiva', 'diagnostica', 'predictiva', 'prescriptiva']),
+  descripcion: z.string().min(1).optional(),
   esperado: esquemaEsperadoObjetivo,
 });
 
@@ -95,6 +98,10 @@ const esquemaCaso = z.object({
   gobierno: z.array(esquemaGobierno).default([]),
   declaraciones: z.array(z.string()).default([]),
   cicloDeVida: esquemaCicloDeVida.optional(),
+  identidad: z
+    .object({ titulo: z.string().min(1), sector: z.string().min(1), dificultad: z.union([z.literal(1), z.literal(2), z.literal(3)]), contexto: z.string().min(1) })
+    .optional(),
+  bandeja: z.array(z.string().min(1)).optional(),
   esperado: z.object({
     coste_nodos: z.number(),
     coste_almacenamiento: z.number(),
@@ -126,6 +133,14 @@ const esquemaArchivo = z.object({
 
 export type EsperadoObjetivo = z.infer<typeof esquemaEsperadoObjetivo>;
 
+/** Lo que lee y usa el jugador. El motor no lo recibe. */
+export interface DatosJugables {
+  readonly identidad: { readonly titulo: string; readonly sector: string; readonly dificultad: 1 | 2 | 3; readonly contexto: string };
+  readonly bandeja: readonly string[];
+  readonly nombresFuentes: ReadonlyMap<string, string>;
+  readonly descripcionesObjetivos: ReadonlyMap<string, string>;
+}
+
 export interface Supuesto {
   readonly id: string;
   readonly nombre: string;
@@ -135,6 +150,7 @@ export interface Supuesto {
   readonly solucion: Diseno;
   readonly esperado: z.infer<typeof esquemaCaso>['esperado'];
   readonly esperadoObjetivos: ReadonlyMap<string, EsperadoObjetivo>;
+  readonly jugable?: DatosJugables | undefined;
 }
 
 export interface DisenoMalo {
@@ -153,6 +169,15 @@ export interface Supuestos {
   readonly disenosMalos: readonly DisenoMalo[];
 }
 
+function datosJugables(c: z.infer<typeof esquemaCaso>): DatosJugables | undefined {
+  if (!c.identidad || !c.bandeja) return undefined;
+  const nombresFuentes = new Map<string, string>();
+  for (const f of c.fuentes) if (f.nombre) nombresFuentes.set(f.id, f.nombre);
+  const descripcionesObjetivos = new Map<string, string>();
+  for (const o of c.objetivos) if (o.descripcion) descripcionesObjetivos.set(o.id, o.descripcion);
+  return { identidad: c.identidad, bandeja: c.bandeja, nombresFuentes, descripcionesObjetivos };
+}
+
 export function crearSupuestos(entrada: unknown): Supuestos {
   const archivo = esquemaArchivo.parse(entrada);
   const supuestos: Supuesto[] = archivo.casos.map((c) => ({
@@ -160,8 +185,8 @@ export function crearSupuestos(entrada: unknown): Supuestos {
     nombre: c.nombre,
     modo: c.modo,
     escenario: {
-      fuentes: c.fuentes,
-      objetivos: c.objetivos.map(({ esperado: _esperado, ...o }) => o),
+      fuentes: c.fuentes.map(({ nombre: _nombre, ...f }) => f),
+      objetivos: c.objetivos.map(({ esperado: _esperado, descripcion: _descripcion, ...o }) => o),
       presupuestoMes: c.presupuestoMes,
       gobierno: c.gobierno,
     },
@@ -173,6 +198,7 @@ export function crearSupuestos(entrada: unknown): Supuestos {
     },
     esperado: c.esperado,
     esperadoObjetivos: new Map(c.objetivos.map((o) => [o.id, o.esperado])),
+    jugable: datosJugables(c),
   }));
 
   const porId = new Map(supuestos.map((s) => [s.id, s]));

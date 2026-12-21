@@ -46,6 +46,7 @@ const suelto: NodoDiseno = { id: 'suelto', componente: 'calidad', unidades: 1, v
 
 /** Recibe datos pero no los lleva a ningún consumidor de un objetivo */
 const extra: NodoDiseno = { ...suelto, id: 'extra' };
+const relacional: NodoDiseno = { ...suelto, id: 'rel', componente: 'relacional', controles: ['retencion'], replicas: 2 };
 
 type Comprobacion = 'hallazgo' | 'gobierno' | 'requisito3';
 
@@ -94,6 +95,14 @@ const TABLA: readonly EntradaRegla[] = [
   { regla: 'NODO_SUELTO', supuesto: 'musica', cambio: conNodo(suelto) },
   { regla: 'NODO_SIN_APORTE', supuesto: 'perecederos', cambio: y(conNodo(extra), conArista({ de: 'cal', a: 'extra', tipo: 'flujo' })) },
   { regla: 'NODO_SIN_APORTE', supuesto: 'averias', cambio: y(conNodo(extra), conArista({ de: 'lake', a: 'extra', tipo: 'flujo' })) },
+  { regla: 'ENLACE_FORMATO', supuesto: 'musica', cambio: conArista({ de: 'lake', a: 'inf', tipo: 'flujo' }) },
+  { regla: 'ENLACE_FORMATO', supuesto: 'trafico', cambio: conArista({ de: 'cam', a: 'ss', tipo: 'flujo' }) },
+  { regla: 'ENLACE_MODO', supuesto: 'averias', cambio: conArista({ de: 'broker', a: 'sb', tipo: 'flujo' }) },
+  { regla: 'ENLACE_MODO', supuesto: 'A', cambio: conArista({ de: 'broker', a: 'sql', tipo: 'flujo' }) },
+  { regla: 'ENLACE_FORMATO_DESACONSEJADO', supuesto: 'perecederos', cambio: conArista({ de: 'api', a: 'dwh', tipo: 'flujo' }) },
+  { regla: 'ENLACE_FORMATO_DESACONSEJADO', supuesto: 'A', cambio: y(conNodo(relacional), conArista({ de: 'cal', a: 'rel', tipo: 'flujo' })) },
+  { regla: 'ENLACE_CONTINUO_DESACONSEJADO', supuesto: 'A', cambio: y(conNodo(relacional), conArista({ de: 'cal', a: 'rel', tipo: 'flujo' })) },
+  { regla: 'ENLACE_CONTINUO_DESACONSEJADO', supuesto: 'averias', cambio: y(conNodo(relacional), conArista({ de: 'broker', a: 'rel', tipo: 'flujo' })) },
   { regla: 'ANALITICA_SIN_MODELO', supuesto: 'perecederos', cambio: objetivo('panel', { analitica: 'predictiva' }) },
   { regla: 'ANALITICA_SIN_MODELO', supuesto: 'trafico', cambio: objetivo('mapa', { analitica: 'predictiva' }) },
   { regla: 'FUENTE_A_CONSUMO', supuesto: 'perecederos', cambio: conArista({ de: 'ventas', a: 'bi', tipo: 'flujo' }) },
@@ -148,7 +157,7 @@ describe('cobertura', () => {
     const porRegla = new Map<string, Set<string>>();
     for (const e of TABLA) porRegla.set(e.regla, (porRegla.get(e.regla) ?? new Set()).add(e.supuesto));
     const reglas = [
-      'FUENTE_NECESARIA', 'CICLO', 'NODO_SUELTO', 'NODO_SIN_APORTE', 'ANALITICA_SIN_MODELO', 'FUENTE_A_CONSUMO', 'REFERENCIA_INEXISTENTE', 'REQUISITO_3',
+      'FUENTE_NECESARIA', 'CICLO', 'NODO_SUELTO', 'NODO_SIN_APORTE', 'ANALITICA_SIN_MODELO', 'ENLACE_FORMATO', 'ENLACE_MODO', 'ENLACE_FORMATO_DESACONSEJADO', 'ENLACE_CONTINUO_DESACONSEJADO', 'FUENTE_A_CONSUMO', 'REFERENCIA_INEXISTENTE', 'REQUISITO_3',
       ...Array.from({ length: 14 }, (_, i) => `A${String(i + 1).padStart(2, '0')}`),
       'retencion_maxima', 'controles', 'seudonimizacion_antes_de_almacenar', 'minimizacion_en_origen',
       'supervision_humana', 'copia_programada', 'tratamiento', 'declaracion',
