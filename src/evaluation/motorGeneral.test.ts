@@ -57,16 +57,16 @@ describe('motor general', () => {
       objetivos: escenarioInventado.objetivos.map((o) => ({ ...o, slaSegundos: 40 })),
     };
     const r = evaluar(catalogo, escenario, disenoInventado);
-    // L = 100 · (2 − 51 / 40) = 72,5; nota = 0,30·100 + 0,25·72,5 + 0,25·100 + 0,20·100
-    expect(r.evaluacion.dimensiones.L).toBeCloseTo(72.5, 9);
-    expect(r.evaluacion.nota).toBeCloseTo(93.125, 9);
+    // L = 100 · (2 − 51,1 / 40) = 72,25; nota = 0,30·100 + 0,25·72,25 + 0,25·100 + 0,20·100
+    expect(r.evaluacion.dimensiones.L).toBeCloseTo(72.25, 9);
+    expect(r.evaluacion.nota).toBeCloseTo(93.0625, 9);
     expect(r.evaluacion.estrellas).toBe(2);
   });
 
   it('en el supuesto inventado, superar el presupuesto resta según la fórmula', () => {
     const r = evaluar(catalogo, { ...escenarioInventado, presupuestoMes: 250 }, disenoInventado);
-    // C = 100 · (1 − 35,5184 / 125)
-    expect(r.evaluacion.dimensiones.C).toBeCloseTo(100 * (1 - 35.5184 / 125), 9);
+    // C = 100 · (1 − 15,5184 / 125)
+    expect(r.evaluacion.dimensiones.C).toBeCloseTo(100 * (1 - 15.5184 / 125), 9);
     expect(r.evaluacion.aprobado).toBe(true);
     expect(r.evaluacion.estrellas).toBe(2);
   });

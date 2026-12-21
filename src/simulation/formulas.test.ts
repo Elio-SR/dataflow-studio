@@ -16,6 +16,7 @@ const fuente = {
   factor_pico: 24,
   datos_personales: 'no' as const,
   origen: 'interno' as const,
+  estructura: 'estructurado' as const,
   defectos: [],
 };
 

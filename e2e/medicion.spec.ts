@@ -15,7 +15,7 @@ async function leer(page: Page): Promise<{ resumen: ResumenMedicion; ultimo: Ult
 }
 
 test('prueba del lienzo: 40 nodos, 60 conexiones y 600 partículas', async ({ page }, info) => {
-  await page.goto('/');
+  await page.goto('/?prueba-lienzo');
   await expect(page.locator('.react-flow__node')).toHaveCount(40);
   await expect(page.locator('.react-flow__edge')).toHaveCount(60);
   await page.waitForTimeout(1000);

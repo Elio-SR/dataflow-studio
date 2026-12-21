@@ -13,6 +13,7 @@ export const escenarioInventado: Escenario = {
       factor_pico: 2,
       datos_personales: 'si',
       origen: 'remoto',
+      estructura: 'semiestructurado',
       defectos: [],
     },
   ],

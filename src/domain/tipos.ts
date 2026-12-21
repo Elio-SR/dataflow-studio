@@ -1,6 +1,9 @@
 /** Contratos del motor. Ningún tipo de este archivo conoce el nombre ni el identificador de un supuesto. */
 
 export type Capa = 'ingesta' | 'procesamiento' | 'almacenamiento' | 'consumo';
+export type Formato = 'tabla' | 'semiestructurado' | 'binario' | 'vector' | 'agregado';
+export type Modo = 'batch' | 'microbatch' | 'stream';
+export type Estructura = 'estructurado' | 'semiestructurado' | 'no_estructurado';
 
 export interface Componente {
   readonly id: string;
@@ -22,6 +25,16 @@ export interface Componente {
   /** De 0 a 1, por unidad */
   readonly disponibilidad: number;
   readonly redundancia_incluida?: boolean | undefined;
+  /** Formatos que admite */
+  readonly entradas: readonly Formato[];
+  /** Formatos que produce. Sin valor, deja pasar el mismo formato que recibe */
+  readonly salidas?: readonly Formato[] | undefined;
+  /** Formas de trabajo. Sin valor (almacenes y consumo), no impone ninguna */
+  readonly modos?: readonly Modo[] | undefined;
+  /** Formatos que admite con aviso */
+  readonly entradas_desaconsejadas?: readonly Formato[] | undefined;
+  /** Recibir un flujo continuo es posible, pero con aviso */
+  readonly continuo_desaconsejado?: boolean | undefined;
 }
 
 export interface Catalogo {
@@ -50,6 +63,7 @@ export interface Fuente {
   readonly datos_personales: DatosPersonales;
   readonly seudonimizada_en_origen?: boolean | undefined;
   readonly origen: 'interno' | 'remoto';
+  readonly estructura: Estructura;
   readonly defectos: readonly Defecto[];
 }
 
@@ -134,19 +148,24 @@ export interface Escenario {
   readonly gobierno: readonly RequisitoGobierno[];
 }
 
-export type CodigoAntipatron =
-  | 'A01' | 'A02' | 'A03' | 'A04' | 'A05' | 'A06' | 'A07'
-  | 'A08' | 'A09' | 'A10' | 'A11' | 'A12' | 'A13' | 'A14';
+export const CODIGOS_ANTIPATRON = ['A01', 'A02', 'A03', 'A04', 'A05', 'A06', 'A07', 'A08', 'A09', 'A10', 'A11', 'A12', 'A13', 'A14'] as const;
+export type CodigoAntipatron = (typeof CODIGOS_ANTIPATRON)[number];
 
-export type CodigoRegla =
-  | CodigoAntipatron
-  | 'FUENTE_NECESARIA'
-  | 'CICLO'
-  | 'NODO_SUELTO'
-  | 'NODO_SIN_APORTE'
-  | 'ANALITICA_SIN_MODELO'
-  | 'FUENTE_A_CONSUMO'
-  | 'REFERENCIA_INEXISTENTE';
+export const CODIGOS_REGLA = [
+  ...CODIGOS_ANTIPATRON,
+  'FUENTE_NECESARIA',
+  'CICLO',
+  'NODO_SUELTO',
+  'NODO_SIN_APORTE',
+  'ANALITICA_SIN_MODELO',
+  'ENLACE_FORMATO',
+  'ENLACE_MODO',
+  'ENLACE_FORMATO_DESACONSEJADO',
+  'ENLACE_CONTINUO_DESACONSEJADO',
+  'FUENTE_A_CONSUMO',
+  'REFERENCIA_INEXISTENTE',
+] as const;
+export type CodigoRegla = (typeof CODIGOS_REGLA)[number];
 
 export interface Hallazgo {
   readonly regla: CodigoRegla;

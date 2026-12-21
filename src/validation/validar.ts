@@ -8,6 +8,7 @@ import {
   type ResultadoSimulacion,
   type ResultadoValidacion,
 } from '../domain';
+import { revisarArista, salidasDelGrafo } from './enlaces';
 import { alcanzables, antecesores, capaDe, crearGrafo, marcasPersonales, nodosDelObjetivo, nodosQueAportan } from './grafo';
 
 /** Umbral de A12: utilización en pico por debajo del 5 % */
@@ -39,6 +40,15 @@ export function validar(
   }
   for (const o of escenario.objetivos) {
     if (!g.nodos.has(o.consumidor)) anotar('REFERENCIA_INEXISTENTE', 'error', [o.id, o.consumidor]);
+  }
+
+  // La fuente directa a consumo ya se anota arriba
+  const salidas = salidasDelGrafo(catalogo, escenario, g);
+  for (const a of diseno.aristas) {
+    if (!existe(a.de) || !existe(a.a)) continue;
+    for (const p of revisarArista(catalogo, g, salidas, a)) {
+      if (p.regla !== 'FUENTE_A_CONSUMO') anotar(p.regla, p.estado, [a.de, a.a]);
+    }
   }
 
   // Grafo
